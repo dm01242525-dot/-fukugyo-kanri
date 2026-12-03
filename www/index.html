@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>副業確定申告・在庫＆私用ポイント管理</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0 0 84px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    header .sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #061220;
+      border-color: var(--accent);
+    }
+    .btn-success {
+      background: var(--accent-2);
+      color: #051b0c;
+      border-color: var(--accent-2);
+    }
+    .btn-danger {
+      background: transparent;
+      color: #fca5a5;
+      border-color: #7f1d1d;
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .pos { color: #4ade80; }
+    .warn-txt { color: #fbbf24; }
+    .form-row { margin-bottom: 10px; }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 14px;
+    }
+    .list-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .list-item:first-child { border-top: none; padding-top: 0; }
+    .item-main { font-size: 13px; font-weight: 600; }
+    .item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .img-preview-box {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+    .tax-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .tax-table th, .tax-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .tax-table td.num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.98);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 9px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284c7;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 96vw;
+      max-height: 90vh;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-card img {
+      max-width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>副業申告・在庫＆私用Pt</h1>
+      <div class="sub">Android APK版（ローカル保存・証憑画像対応）</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. ダッシュボード -->
+    <section id="page-dash" class="page active">
+      <div class="card">
+        <div class="card-title">
+          <span>副業・雑所得 概要</span>
+          <span class="badge" id="year-badge">2026年分</span>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">総収入金額（売上＋利用Pt）</div>
+            <div class="stat-val" id="dash-income">¥0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">必要経費合計</div>
+            <div class="stat-val" id="dash-expense">¥0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">雑所得（収入 − 経費）</div>
+            <div class="stat-val pos" id="dash-profit">¥0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">私用ポイント残高合計</div>
+            <div class="stat-val warn-txt" id="dash-priv-pt">0 pt</div>
+          </div>
+        </div>
+        <div class="item-sub" id="storage-usage" style="margin-top:10px;">保存容量使用量: 計算中...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>ポイント種類別 合計</span>
+          <span class="badge" id="dash-pt-kind-count">0種類</span>
+        </div>
+        <div id="dash-pt-by-type"><div class="item-sub">ポイントデータがありません。</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">データバックアップ・復元</div>
+        <div class="item-sub" style="margin-bottom:10px;">
+          取引・私用ポイント・添付画像を含めてJSONで保存できます。
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-success" id="export-json-btn">JSONバックアップ保存</button>
+          <label class="btn btn-sm" style="margin:0; cursor:pointer;">
+            JSON復元
+            <input type="file" id="import-json-input" accept="application/json,.json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 取引・在庫登録 -->
+    <section id="page-tx" class="page">
+      <div class="card">
+        <div class="card-title">副業・物販 取引登録（領収書・レシート・売上画像）</div>
+        <form id="tx-form">
+          <div class="form-row">
+            <label for="tx-type">区分</label>
+            <select id="tx-type" required>
+              <option value="sale">売上（売却・収入）</option>
+              <option value="stock_buy">仕入・在庫（原価）</option>
+              <option value="expense">経費（梱包材・送料・手数料等）</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label for="tx-date">日付</label>
+              <input type="date" id="tx-date" required />
+            </div>
+            <div class="form-row">
+              <label for="tx-amount">金額（円）</label>
+              <input type="number" id="tx-amount" min="0" step="1" placeholder="例: 3500" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label for="tx-pt-used">充当ポイント・ギフト券（円相当）</label>
+              <input type="number" id="tx-pt-used" min="0" step="1" value="0" />
+            </div>
+            <div class="form-row">
+              <label for="tx-cat">科目・メモ</label>
+              <input type="text" id="tx-cat" placeholder="例: 仕入領収書 / フリマ売上" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="tx-receipt">領収書・レシート・売上スクショ画像（任意・自動縮小保存）</label>
+            <input type="file" id="tx-receipt" accept="image/*" />
+            <div class="img-preview-box" id="tx-draft-img-box" style="display:none;">
+              <img id="tx-draft-preview" class="thumb" alt="添付プレビュー" />
+              <div>
+                <div class="item-sub" id="tx-draft-meta"></div>
+                <button type="button" class="btn btn-danger" id="clear-draft-img-btn" style="margin-top:4px;">画像を外す</button>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">取引を追加</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>登録済み取引一覧</span>
+          <span class="badge" id="tx-count">0件</span>
+        </div>
+        <div id="tx-list"><div class="item-sub">まだ取引データがありません。</div></div>
+      </div>
+    </section>
+
+    <!-- 3. 確定申告 集計表 -->
+    <section id="page-tax" class="page">
+      <div class="card">
+        <div class="card-title">
+          <span>確定申告 集計表（雑所得メモ）</span>
+          <button class="btn btn-sm" id="copy-tax-btn">数字コピー</button>
+        </div>
+        <table class="tax-table">
+          <tbody>
+            <tr>
+              <td>総収入金額（売上＋充当Pt・ギフト券）</td>
+              <td class="num" id="tax-income">¥0</td>
+            </tr>
+            <tr>
+              <td>仕入原価（仕入・在庫登録分）</td>
+              <td class="num" id="tax-cogs">¥0</td>
+            </tr>
+            <tr>
+              <td>その他必要経費（梱包材・送料・手数料等）</td>
+              <td class="num" id="tax-exp">¥0</td>
+            </tr>
+            <tr>
+              <td>必要経費 合計</td>
+              <td class="num" id="tax-exp-total">¥0</td>
+            </tr>
+            <tr>
+              <td>雑所得 金額</td>
+              <td class="num pos" id="tax-net">¥0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 私用ポイント管理 -->
+    <section id="page-privpt" class="page">
+      <div class="card">
+        <div class="card-title">
+          <span>私用ポイント管理（申告対象外・個人用）</span>
+          <span class
