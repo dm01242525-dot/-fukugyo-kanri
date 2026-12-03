@@ -1,0 +1,17 @@
+{
+  "name": "副業確定申告・在庫＆私用ポイント管理",
+  "short_name": "副業＆私用Pt",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f172a'/%3E%3Ctext x='96' y='116' text-anchor='middle' font-size='84' fill='%2338bdf8' font-family='sans-serif' font-weight='bold'%3E%E5%89%AF%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
