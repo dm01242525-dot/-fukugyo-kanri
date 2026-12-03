@@ -22,7 +22,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 0 0 84px 0;
+      padding: 0 0 88px 0;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
@@ -32,8 +32,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(8px);
+      background: #0f172a;
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
@@ -190,7 +189,7 @@
       left: 0;
       right: 0;
       z-index: 30;
-      background: rgba(15, 23, 42, 0.98);
+      background: #0f172a;
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -199,8 +198,8 @@
       background: none;
       border: none;
       color: var(--muted);
-      padding: 9px 4px;
-      font-size: 11px;
+      padding: 12px 4px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -210,11 +209,11 @@
     }
     .nav-btn.active {
       color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
+      background: rgba(56, 189, 248, 0.12);
     }
     .toast {
       position: fixed;
-      bottom: 74px;
+      bottom: 76px;
       left: 50%;
       transform: translateX(-50%);
       background: #0284c7;
@@ -293,7 +292,7 @@
             <div class="stat-val warn-txt" id="dash-priv-pt">0 pt</div>
           </div>
         </div>
-        <div class="item-sub" id="storage-usage" style="margin-top:10px;">保存容量使用量: 計算中...</div>
+        <div class="item-sub" id="storage-usage" style="margin-top:10px;">保存容量使用量: 0 KB</div>
       </div>
 
       <div class="card">
@@ -310,7 +309,7 @@
           取引・私用ポイント・添付画像を含めてJSONで保存できます。
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-success" id="export-json-btn">JSONバックアップ保存</button>
+          <button type="button" class="btn btn-sm btn-success" id="export-json-btn">JSONバックアップ保存</button>
           <label class="btn btn-sm" style="margin:0; cursor:pointer;">
             JSON復元
             <input type="file" id="import-json-input" accept="application/json,.json" style="display:none;" />
@@ -381,7 +380,7 @@
       <div class="card">
         <div class="card-title">
           <span>確定申告 集計表（雑所得メモ）</span>
-          <button class="btn btn-sm" id="copy-tax-btn">数字コピー</button>
+          <button type="button" class="btn btn-sm" id="copy-tax-btn">数字コピー</button>
         </div>
         <table class="tax-table">
           <tbody>
@@ -415,4 +414,581 @@
       <div class="card">
         <div class="card-title">
           <span>私用ポイント管理（申告対象外・個人用）</span>
-          <span class
+          <span class="badge" id="privpt-total-badge">合計 0 pt</span>
+        </div>
+        <div class="item-sub" style="margin-bottom:10px;">
+          プライベートで貯めた・使ったポイント専用の管理欄です。副業の売上や経費には含まれません。
+        </div>
+        <form id="privpt-form">
+          <div class="grid-2">
+            <div class="form-row">
+              <label for="privpt-service">ポイント種類</label>
+              <select id="privpt-service">
+                <option value="楽天ポイント">楽天ポイント</option>
+                <option value="PayPayポイント">PayPayポイント</option>
+                <option value="Vポイント">Vポイント</option>
+                <option value="dポイント">dポイント</option>
+                <option value="WAON POINT">WAON POINT</option>
+                <option value="その他私用Pt">その他私用Pt</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="privpt-action">増減</label>
+              <select id="privpt-action">
+                <option value="earn">獲得（＋）</option>
+                <option value="use">利用・消化（−）</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label for="privpt-points">ポイント数</label>
+              <input type="number" id="privpt-points" min="1" step="1" placeholder="例: 500" required />
+            </div>
+            <div class="form-row">
+              <label for="privpt-date">日付</label>
+              <input type="date" id="privpt-date" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="privpt-memo">メモ（任意）</label>
+            <input type="text" id="privpt-memo" placeholder="例: 買い物・外食・ウエル活など" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">私用ポイントを登録</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">種類別 私用ポイント合計</div>
+        <div id="privpt-summary"><div class="item-sub">残高データがありません。</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">私用ポイント履歴</div>
+        <div id="privpt-list"><div class="item-sub">履歴がありません。</div></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <button type="button" class="nav-btn active" data-page="page-dash">概要</button>
+    <button type="button" class="nav-btn" data-page="page-tx">取引・在庫</button>
+    <button type="button" class="nav-btn" data-page="page-tax">申告集計</button>
+    <button type="button" class="nav-btn" data-page="page-privpt">私用Pt</button>
+  </nav>
+
+  <!-- 画像拡大モーダル -->
+  <div class="modal-backdrop" id="img-modal">
+    <div class="modal-card">
+      <div class="card-title" style="margin:0;">
+        <span id="modal-img-title">添付画像</span>
+        <button type="button" class="btn btn-sm" id="close-modal-btn">閉じる</button>
+      </div>
+      <img id="modal-img-view" alt="拡大画像" />
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "fukugyo_privpt_apk_v1";
+      let draftReceiptDataUrl = "";
+      let draftReceiptName = "";
+      let memoryStore = { txs: [], privPts: [] };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function safeGetStorage() {
+        try {
+          if (typeof window.localStorage !== "undefined") {
+            return window.localStorage.getItem(STORAGE_KEY);
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      function safeSetStorage(val) {
+        try {
+          if (typeof window.localStorage !== "undefined") {
+            window.localStorage.setItem(STORAGE_KEY, val);
+            return true;
+          }
+        } catch (e) {
+          return false;
+        }
+        return false;
+      }
+
+      function loadState() {
+        try {
+          const raw = safeGetStorage();
+          if (!raw) return { txs: [], privPts: [] };
+          const parsed = JSON.parse(raw);
+          return {
+            txs: Array.isArray(parsed.txs) ? parsed.txs : [],
+            privPts: Array.isArray(parsed.privPts) ? parsed.privPts : []
+          };
+        } catch (e) {
+          return { txs: [], privPts: [] };
+        }
+      }
+
+      let state = loadState();
+      memoryStore = {
+        txs: state.txs.slice(),
+        privPts: state.privPts.slice()
+      };
+
+      function saveState() {
+        memoryStore = {
+          txs: state.txs.slice(),
+          privPts: state.privPts.slice()
+        };
+        const serialized = JSON.stringify(state);
+        const ok = safeSetStorage(serialized);
+        if (!ok) {
+          showToast("端末保存域の制限により一時メモリで表示中です");
+        }
+        renderAll();
+      }
+
+      function formatYen(num) {
+        return "¥" + Number(num || 0).toLocaleString("ja-JP");
+      }
+
+      function formatPt(num) {
+        return Number(num || 0).toLocaleString("ja-JP") + " pt";
+      }
+
+      function formatKb(bytes) {
+        const kb = Math.round((bytes || 0) / 1024);
+        if (kb >= 1024) return (kb / 1024).toFixed(2) + " MB";
+        return kb + " KB";
+      }
+
+      function todayStr() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function switchPage(targetId) {
+        if (!targetId) return;
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-page") === targetId);
+        });
+        document.querySelectorAll(".page").forEach((p) => {
+          p.classList.toggle("active", p.id === targetId);
+        });
+        window.scrollTo(0, 0);
+      }
+
+      function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("read error"));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("img error"));
+            img.onload = () => {
+              let w = img.width || maxWidth;
+              let h = img.height || maxWidth;
+              if (w > maxWidth) {
+                h = Math.round((h * maxWidth) / w);
+                w = maxWidth;
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", quality);
+              resolve(dataUrl);
+            };
+            img.src = String(reader.result || "");
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function resetDraftImage() {
+        draftReceiptDataUrl = "";
+        draftReceiptName = "";
+        const fileInput = document.getElementById("tx-receipt");
+        if (fileInput) fileInput.value = "";
+        const box = document.getElementById("tx-draft-img-box");
+        if (box) box.style.display = "none";
+      }
+
+      const receiptInput = document.getElementById("tx-receipt");
+      if (receiptInput) {
+        receiptInput.addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) {
+            resetDraftImage();
+            return;
+          }
+          try {
+            const compressed = await compressImageFile(file);
+            draftReceiptDataUrl = compressed;
+            draftReceiptName = file.name || "receipt.jpg";
+            const approxBytes = Math.round((compressed.length * 3) / 4);
+            document.getElementById("tx-draft-preview").src = compressed;
+            document.getElementById("tx-draft-meta").textContent = `${draftReceiptName}（約${formatKb(approxBytes)}）`;
+            document.getElementById("tx-draft-img-box").style.display = "flex";
+          } catch (err) {
+            resetDraftImage();
+            showToast("画像の読み込みに失敗しました");
+          }
+        });
+      }
+
+      const clearDraftImgBtn = document.getElementById("clear-draft-img-btn");
+      if (clearDraftImgBtn) {
+        clearDraftImgBtn.addEventListener("click", resetDraftImage);
+      }
+
+      const imgModal = document.getElementById("img-modal");
+      const closeModalBtn = document.getElementById("close-modal-btn");
+      if (closeModalBtn && imgModal) {
+        closeModalBtn.addEventListener("click", () => imgModal.classList.remove("open"));
+        imgModal.addEventListener("click", (e) => {
+          if (e.target === imgModal) imgModal.classList.remove("open");
+        });
+      }
+
+      const txForm = document.getElementById("tx-form");
+      const txDateInput = document.getElementById("tx-date");
+      if (txDateInput && !txDateInput.value) txDateInput.value = todayStr();
+
+      if (txForm) {
+        txForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const type = document.getElementById("tx-type").value;
+          const date = document.getElementById("tx-date").value || todayStr();
+          const amount = Math.max(0, parseInt(document.getElementById("tx-amount").value || "0", 10) || 0);
+          const ptUsed = Math.max(0, parseInt(document.getElementById("tx-pt-used").value || "0", 10) || 0);
+          const cat = (document.getElementById("tx-cat").value || "").trim();
+
+          state.txs.unshift({
+            id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
+            type,
+            date,
+            amount,
+            ptUsed,
+            cat,
+            receiptImg: draftReceiptDataUrl || "",
+            receiptName: draftReceiptName || ""
+          });
+          document.getElementById("tx-amount").value = "";
+          document.getElementById("tx-pt-used").value = "0";
+          document.getElementById("tx-cat").value = "";
+          resetDraftImage();
+          saveState();
+          showToast("取引を追加しました");
+        });
+      }
+
+      const privForm = document.getElementById("privpt-form");
+      const privDateInput = document.getElementById("privpt-date");
+      if (privDateInput && !privDateInput.value) privDateInput.value = todayStr();
+
+      if (privForm) {
+        privForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const service = document.getElementById("privpt-service").value;
+          const action = document.getElementById("privpt-action").value;
+          const points = Math.max(0, parseInt(document.getElementById("privpt-points").value || "0", 10) || 0);
+          const date = document.getElementById("privpt-date").value || todayStr();
+          const memo = (document.getElementById("privpt-memo").value || "").trim();
+          if (points <= 0) return;
+
+          state.privPts.unshift({
+            id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
+            service,
+            action,
+            points,
+            date,
+            memo
+          });
+          document.getElementById("privpt-points").value = "";
+          document.getElementById("privpt-memo").value = "";
+          saveState();
+          showToast("私用ポイントを登録しました");
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        const target = e.target;
+        if (!target) return;
+
+        const navBtn = target.closest ? target.closest(".nav-btn") : null;
+        if (navBtn) {
+          switchPage(navBtn.getAttribute("data-page"));
+          return;
+        }
+
+        if (target.classList.contains("view-img-btn")) {
+          const id = target.getAttribute("data-id");
+          const found = state.txs.find((x) => x.id === id);
+          if (found && found.receiptImg && imgModal) {
+            document.getElementById("modal-img-title").textContent =
+              `${found.date} ${found.cat || found.receiptName || "証憑画像"}`;
+            document.getElementById("modal-img-view").src = found.receiptImg;
+            imgModal.classList.add("open");
+          }
+          return;
+        }
+
+        if (target.classList.contains("del-img-btn")) {
+          const id = target.getAttribute("data-id");
+          state.txs = state.txs.map((x) =>
+            x.id === id ? { ...x, receiptImg: "", receiptName: "" } : x
+          );
+          saveState();
+          showToast("添付画像を削除しました");
+          return;
+        }
+
+        if (!target.classList.contains("del-btn")) return;
+        const kind = target.getAttribute("data-kind");
+        const id = target.getAttribute("data-id");
+        if (kind === "tx") {
+          state.txs = state.txs.filter((x) => x.id !== id);
+          saveState();
+          showToast("取引を削除しました");
+        } else if (kind === "privpt") {
+          state.privPts = state.privPts.filter((x) => x.id !== id);
+          saveState();
+          showToast("私用ポイント履歴を削除しました");
+        }
+      });
+
+      const copyTaxBtn = document.getElementById("copy-tax-btn");
+      if (copyTaxBtn) {
+        copyTaxBtn.addEventListener("click", async () => {
+          const inc = document.getElementById("tax-income").textContent;
+          const exp = document.getElementById("tax-exp-total").textContent;
+          const net = document.getElementById("tax-net").textContent;
+          const text = `総収入金額: ${inc}\n必要経費合計: ${exp}\n雑所得: ${net}`;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              showToast("集計数字をコピーしました");
+            } else {
+              showToast("コピー機能非対応の画面です");
+            }
+          } catch (e) {
+            showToast("コピーできませんでした");
+          }
+        });
+      }
+
+      const exportBtn = document.getElementById("export-json-btn");
+      if (exportBtn) {
+        exportBtn.addEventListener("click", () => {
+          try {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `fukugyo_privpt_backup_${todayStr()}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast("バックアップファイルを保存しました");
+          } catch (e) {
+            showToast("バックアップ保存に失敗しました");
+          }
+        });
+      }
+
+      const importInput = document.getElementById("import-json-input");
+      if (importInput) {
+        importInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result || "{}"));
+              state = {
+                txs: Array.isArray(data.txs) ? data.txs : [],
+                privPts: Array.isArray(data.privPts) ? data.privPts : []
+              };
+              saveState();
+              showToast("バックアップから復元しました");
+            } catch (err) {
+              showToast("JSONファイルの読み込みに失敗しました");
+            }
+          };
+          reader.readAsText(file);
+          importInput.value = "";
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderAll() {
+        let incomeTotal = 0;
+        let cogsTotal = 0;
+        let expTotal = 0;
+
+        state.txs.forEach((tx) => {
+          const amt = Number(tx.amount || 0);
+          const pt = Number(tx.ptUsed || 0);
+          if (tx.type === "sale") {
+            incomeTotal += amt + pt;
+          } else if (tx.type === "stock_buy") {
+            cogsTotal += amt;
+          } else if (tx.type === "expense") {
+            expTotal += amt;
+          }
+        });
+
+        const totalExpense = cogsTotal + expTotal;
+        const netProfit = incomeTotal - totalExpense;
+
+        document.getElementById("dash-income").textContent = formatYen(incomeTotal);
+        document.getElementById("dash-expense").textContent = formatYen(totalExpense);
+        document.getElementById("dash-profit").textContent = formatYen(netProfit);
+
+        document.getElementById("tax-income").textContent = formatYen(incomeTotal);
+        document.getElementById("tax-cogs").textContent = formatYen(cogsTotal);
+        document.getElementById("tax-exp").textContent = formatYen(expTotal);
+        document.getElementById("tax-exp-total").textContent = formatYen(totalExpense);
+        document.getElementById("tax-net").textContent = formatYen(netProfit);
+
+        try {
+          const raw = safeGetStorage() || JSON.stringify(memoryStore);
+          const usedBytes = new Blob([raw]).size;
+          const imgCount = state.txs.filter((x) => Boolean(x.receiptImg)).length;
+          document.getElementById("storage-usage").textContent =
+            `保存データ使用量: ${formatKb(usedBytes)}（添付画像 ${imgCount}件 / ブラウザ目安 約5MB）`;
+        } catch (e) {
+          document.getElementById("storage-usage").textContent = "保存データ使用量: 0 KB";
+        }
+
+        const txListEl = document.getElementById("tx-list");
+        document.getElementById("tx-count").textContent = state.txs.length + "件";
+        if (state.txs.length === 0) {
+          txListEl.innerHTML = '<div class="item-sub">まだ取引データがありません。</div>';
+        } else {
+          const typeLabel = { sale: "売上", stock_buy: "仕入・在庫", expense: "経費" };
+          txListEl.innerHTML = state.txs
+            .map((tx) => {
+              const ptNote = Number(tx.ptUsed || 0) > 0 ? ` / 充当Pt: ${formatYen(tx.ptUsed)}` : "";
+              const imgBlock = tx.receiptImg
+                ? `
+                  <div class="img-preview-box">
+                    <img src="${tx.receiptImg}" class="thumb view-img-btn" data-id="${escapeHtml(tx.id)}" alt="領収書・レシート画像" />
+                    <button type="button" class="btn btn-sm view-img-btn" data-id="${escapeHtml(tx.id)}">拡大</button>
+                    <button type="button" class="btn btn-danger del-img-btn" data-id="${escapeHtml(tx.id)}">画像のみ削除</button>
+                  </div>
+                `
+                : "";
+              return `
+                <div class="list-item">
+                  <div>
+                    <div class="item-main">[${escapeHtml(typeLabel[tx.type] || tx.type)}] ${formatYen(tx.amount)}${ptNote}</div>
+                    <div class="item-sub">${escapeHtml(tx.date)}${tx.cat ? " ・ " + escapeHtml(tx.cat) : ""}</div>
+                    ${imgBlock}
+                  </div>
+                  <button type="button" class="btn btn-danger del-btn" data-kind="tx" data-id="${escapeHtml(tx.id)}">削除</button>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        const byService = {};
+        let privSum = 0;
+        state.privPts.forEach((item) => {
+          const pts = Number(item.points || 0);
+          const srv = item.service || "その他私用Pt";
+          if (!byService[srv]) {
+            byService[srv] = { net: 0, earn: 0, use: 0, count: 0 };
+          }
+          byService[srv].count += 1;
+          if (item.action === "use") {
+            byService[srv].use += pts;
+            byService[srv].net -= pts;
+            privSum -= pts;
+          } else {
+            byService[srv].earn += pts;
+            byService[srv].net += pts;
+            privSum += pts;
+          }
+        });
+
+        document.getElementById("dash-priv-pt").textContent = formatPt(privSum);
+        document.getElementById("privpt-total-badge").textContent = "合計 " + formatPt(privSum);
+
+        const services = Object.keys(byService);
+        document.getElementById("dash-pt-kind-count").textContent = services.length + "種類";
+
+        const dashPtEl = document.getElementById("dash-pt-by-type");
+        const sumEl = document.getElementById("privpt-summary");
+
+        if (services.length === 0) {
+          dashPtEl.innerHTML = '<div class="item-sub">ポイントデータがありません。</div>';
+          sumEl.innerHTML = '<div class="item-sub">残高データがありません。</div>';
+        } else {
+          const cardsHtml = `<div class="grid-2">${services
+            .map((srv) => {
+              const info = byService[srv];
+              return `
+                <div class="stat-box">
+                  <div class="stat-label">${escapeHtml(srv)}（${info.count}件）</div>
+                  <div class="stat-val" style="font-size:16px;">${formatPt(info.net)}</div>
+                  <div class="stat-sub">獲得 +${info.earn.toLocaleString("ja-JP")} / 利用 −${info.use.toLocaleString("ja-JP")}</div>
+                </div>
+              `;
+            })
+            .join("")}</div>`;
+          dashPtEl.innerHTML = cardsHtml;
+          sumEl.innerHTML = cardsHtml;
+        }
+
+        const privListEl = document.getElementById("privpt-list");
+        if (state.privPts.length === 0) {
+          privListEl.innerHTML = '<div class="item-sub">履歴がありません。</div>';
+        } else {
+          privListEl.innerHTML = state.privPts
+            .map((item) => {
+              const sign = item.action === "use" ? "−" : "＋";
+              return `
+                <div class="list-item">
+                  <div>
+                    <div class="item-main">${escapeHtml(item.service)}：${sign}${Number(item.points).toLocaleString("ja-JP")} pt</div>
+                    <div class="item-sub">${escapeHtml(item.date)}${item.memo ? " ・ " + escapeHtml(item.memo) : ""}</div>
+                  </div>
+                  <button type="button" class="btn btn-danger del-btn" data-kind="privpt" data-id="${escapeHtml(item.id)}">削除</button>
+                </div>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
