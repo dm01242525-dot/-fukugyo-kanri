@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
   <title>副業確定申告・在庫＆ギフト管理</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -260,12 +261,21 @@
       letter-spacing: 0.03em;
       color: #7dd3fc;
     }
+    .save-guide {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>副業申告・在庫＆ギフト管理</h1>
-    <div class="sub">国税庁雑所得様式・自動在庫引当・ギフト管理</div>
+    <div class="sub">国税庁雑所得様式・自動在庫引当・ギフトOCR管理</div>
   </header>
 
   <main>
@@ -294,32 +304,30 @@
             <div class="stat-val warn-txt" id="dash-stock">0個 / ¥0</div>
           </div>
         </div>
-        <div class="grid-2" style="margin-top:8px;">
-          <div class="stat-box">
-            <div class="stat-label">Appleギフト 未消化残高</div>
-            <div class="stat-val" id="dash-gift-bal">¥0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">私用ポイント残高（申告外）</div>
-            <div class="stat-val" id="dash-priv-pt">0 pt</div>
-          </div>
+        <div class="stat-box" style="margin-top:8px;">
+          <div class="stat-label">Appleギフト 未消化残高</div>
+          <div class="stat-val" id="dash-gift-bal">¥0</div>
         </div>
         <div class="item-sub" id="storage-usage" style="margin-top:8px;">保存データ使用量: 0 KB</div>
       </div>
 
       <div class="card">
-        <div class="card-title">Excelデータの引継ぎ・バックアップ</div>
+        <div class="card-title">Excelデータ取込・バックアップ保存</div>
         <div class="item-sub" style="margin-bottom:10px;">
           今のExcel（売上¥6,622,220 / 仕入¥6,563,941 / 消耗品¥2,201 / 雑費¥122,201 / ポイント収入¥493,960）の累計をワンタップで初期登録できます。
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-warn" id="import-excel-preset-btn">Excelの累計数値を取り込む</button>
-          <button type="button" class="btn btn-sm btn-success" id="export-json-btn">JSON保存</button>
+          <button type="button" class="btn btn-sm btn-success" id="export-json-btn">JSONバックアップ保存</button>
           <label class="btn btn-sm" style="margin:0; cursor:pointer;">
             JSON復元
             <input type="file" id="import-json-input" accept="application/json,.json" style="display:none;" />
           </label>
           <button type="button" class="btn btn-sm btn-primary" id="export-csv-btn">Excel用CSV出力</button>
+        </div>
+        <div class="save-guide">
+          <strong>バックアップの保存先：</strong><br />
+          ボタンを押すとAndroidの <strong>「Files」アプリ ＞「ダウンロード（Download）」</strong> フォルダに保存されます（<code>fukugyo_tax_backup_...json</code> または <code>確定申告データ_...csv</code>）。Googleドライブへ送りたい場合は、Filesアプリから該当ファイルを選んで「共有」＞「ドライブ」を押してください。
         </div>
       </div>
     </section>
@@ -330,25 +338,8 @@
         <div class="card-title">取引・仕入・経費の登録</div>
         <form id="tx-form">
           <div class="form-row">
-            <label for="tx-category">科目区分（国税庁 雑所得項目）</label>
-            <select id="tx-category" required>
-              <option value="①総収入金額">① 総収入金額（売却・買取・副業売上）</option>
-              <option value="⑫仕入">⑫ 仕入（販売用商品の仕入れ → 在庫へ自動追加）</option>
-              <option value="⑥消耗品費">⑥ 消耗品費（梱包材・封筒・印刷・事務用品）</option>
-              <option value="⑯雑費">⑯ 雑費（送料・販売手数料・年会費等）</option>
-              <option value="②旅費交通費">② 旅費交通費（仕入・発送の交通費・ガソリン等）</option>
-              <option value="③通信費">③ 通信費（スマホ・ネット・切手等）</option>
-              <option value="④接待交際費">④ 接待交際費</option>
-              <option value="⑤損害保険料">⑤ 損害保険料</option>
-              <option value="⑦会議・研修費">⑦ 会議・研修費</option>
-              <option value="⑧車両・燃料費">⑧ 車両・燃料費</option>
-              <option value="⑨事務所経費">⑨ 事務所経費</option>
-              <option value="⑩租税公課">⑩ 租税公課</option>
-              <option value="⑪広告宣伝費">⑪ 広告宣伝費</option>
-              <option value="⑬外注工賃">⑬ 外注工賃</option>
-              <option value="⑭修繕費">⑭ 修繕費</option>
-              <option value="⑮減価償却費">⑮ 減価償却費</option>
-            </select>
+            <label for="tx-category">科目区分</label>
+            <select id="tx-category" required></select>
           </div>
 
           <div class="form-row" id="sale-stock-picker-box">
@@ -386,7 +377,7 @@
           </div>
 
           <div class="form-row">
-            <label for="tx-memo">備考（ポイント使用額など任意）</label>
+            <label for="tx-memo">備考（任意）</label>
             <input type="text" id="tx-memo" placeholder="例: ポイント550使用" />
           </div>
 
@@ -460,16 +451,16 @@
       </div>
     </section>
 
-    <!-- 4. Appleギフト＆ポイント管理 -->
+    <!-- 4. Appleギフト＆副業ポイント管理 -->
     <section id="page-gift" class="page">
       <div class="card">
         <div class="card-title">
-          <span>Appleギフト管理</span>
+          <span>Appleギフト管理（写真OCR・コードコピー）</span>
           <span class="badge" id="gift-unspent-badge">未消化 ¥0</span>
         </div>
         <form id="gift-form">
           <div class="form-row">
-            <label for="gift-ocr-input">ギフト画面のスクショ添付（任意）</label>
+            <label for="gift-ocr-input">ギフトコード画面の写真・スクショを選択（金額とコードを自動読取）</label>
             <input type="file" id="gift-ocr-input" accept="image/*" />
             <div class="item-sub" id="gift-ocr-status" style="margin-top:4px; color:#38bdf8;"></div>
           </div>
@@ -485,46 +476,34 @@
           </div>
           <div class="form-row">
             <label for="gift-code">ギフトコード（16桁）</label>
-            <input type="text" id="gift-code" placeholder="例: XDY9J4MQFD4T5VTM" required />
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="gift-code" placeholder="例: XDY9J4MQFD4T5VTM" required />
+              <button type="button" class="btn btn-sm" id="copy-draft-code-btn" style="white-space:nowrap;">コピー</button>
+            </div>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;">Appleギフトを登録</button>
         </form>
       </div>
 
       <div class="card">
-        <div class="card-title">Appleギフト一覧（タップで即使用済みに変更）</div>
+        <div class="card-title">Appleギフト一覧（コピー・使用済み化）</div>
         <div id="gift-list"><div class="item-sub">登録されたギフトはありません。</div></div>
       </div>
 
       <div class="card">
-        <div class="card-title">ポイント登録（副業収入Pt / 私用Pt 切り替え）</div>
+        <div class="card-title">副業ポイント収入（①総収入金額へ合算）</div>
+        <div class="form-row">
+          <label for="new-pt-kind-input">ポイント項目を追加（例: メルカリP / モッピー / dポイント）</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="new-pt-kind-input" placeholder="新しいポイント名を入力" />
+            <button type="button" class="btn btn-sm btn-success" id="add-pt-kind-btn" style="white-space:nowrap;">＋追加</button>
+          </div>
+        </div>
         <form id="pt-form">
           <div class="grid-2">
             <div class="form-row">
-              <label for="pt-scope">区分</label>
-              <select id="pt-scope">
-                <option value="biz">副業ポイント収入（①総収入へ合算）</option>
-                <option value="priv">私用ポイント（申告対象外・個人用）</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="pt-service">種類</label>
-              <select id="pt-service">
-                <option value="楽天P">楽天P</option>
-                <option value="Amazon P">Amazon P</option>
-                <option value="ドコモP">ドコモP</option>
-                <option value="WAON P">WAON P</option>
-                <option value="その他">その他</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="form-row">
-              <label for="pt-action">増減（私用Pt用）</label>
-              <select id="pt-action">
-                <option value="earn">獲得（＋）</option>
-                <option value="use">利用・消化（−）</option>
-              </select>
+              <label for="pt-service">ポイント種類</label>
+              <select id="pt-service"></select>
             </div>
             <div class="form-row">
               <label for="pt-val">ポイント数（円相当）</label>
@@ -538,11 +517,12 @@
             </div>
             <div class="form-row">
               <label for="pt-memo">備考</label>
-              <input type="text" id="pt-memo" placeholder="例: SPU還元 / ウエル活" />
+              <input type="text" id="pt-memo" placeholder="例: SPU還元" />
             </div>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">ポイントを登録</button>
+          <button type="submit" class="btn btn-primary" style="width:100%;">ポイント収入を登録</button>
         </form>
+        <div id="pt-summary" style="margin-top:12px;"></div>
         <div id="pt-list" style="margin-top:10px;"></div>
       </div>
     </section>
@@ -553,6 +533,13 @@
         <div class="card-title">
           <span>副業に係る雑所得の金額の計算表</span>
           <button type="button" class="btn btn-sm" id="copy-tax-btn">数値コピー</button>
+        </div>
+        <div class="form-row">
+          <label for="add-tax-cat-select">使わない項目は除外済みです（必要なら科目を追加可能）</label>
+          <div style="display:flex; gap:6px;">
+            <select id="add-tax-cat-select"></select>
+            <button type="button" class="btn btn-sm btn-success" id="add-tax-cat-btn" style="white-space:nowrap;">＋科目追加</button>
+          </div>
         </div>
         <div class="item-sub" style="margin-bottom:8px;">
           ※⑫仕入は「年間仕入高 − 期末在庫原価（売上原価）」で自動計算しています。
@@ -593,11 +580,18 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = "fukugyo_nta_apk_v3";
+      var STORAGE_KEY = "fukugyo_nta_apk_v4";
       var draftReceiptDataUrl = "";
-      var memoryData = { txs: [], stocks: [], gifts: [], pts: [] };
+      var memoryData = {
+        txs: [],
+        stocks: [],
+        gifts: [],
+        pts: [],
+        activeExpenses: ["⑥消耗品費", "⑫仕入", "⑯雑費"],
+        ptKinds: ["楽天P", "Amazon P", "ドコモP", "WAON P", "その他"]
+      };
 
-      var NTA_EXPENSE_DEFS = [
+      var ALL_EXPENSE_DEFS = [
         { key: "②旅費交通費", desc: "取引先へ移動するための交通費・駐車場代等" },
         { key: "③通信費", desc: "業務で使用する携帯電話・ネット・切手代等" },
         { key: "④接待交際費", desc: "取引先との打ち合わせ飲食代等" },
@@ -622,7 +616,24 @@
         el.className = "toast show";
         setTimeout(function () {
           el.className = "toast";
-        }, 2000);
+        }, 2100);
+      }
+
+      function copyText(text, successMsg) {
+        var val = String(text || "").trim();
+        if (!val) {
+          showToast("コピーする文字がありません");
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(function () {
+            showToast(successMsg || "コピーしました");
+          }, function () {
+            showToast("コピーできませんでした");
+          });
+        } else {
+          showToast("コピーできませんでした");
+        }
       }
 
       function todayStr() {
@@ -634,10 +645,6 @@
 
       function formatYen(num) {
         return "¥" + Math.round(Number(num || 0)).toLocaleString("ja-JP");
-      }
-
-      function formatPt(num) {
-        return Math.round(Number(num || 0)).toLocaleString("ja-JP") + " pt";
       }
 
       function formatKb(bytes) {
@@ -663,12 +670,25 @@
                 txs: Array.isArray(p.txs) ? p.txs : [],
                 stocks: Array.isArray(p.stocks) ? p.stocks : [],
                 gifts: Array.isArray(p.gifts) ? p.gifts : [],
-                pts: Array.isArray(p.pts) ? p.pts : []
+                pts: Array.isArray(p.pts) ? p.pts : [],
+                activeExpenses: Array.isArray(p.activeExpenses) && p.activeExpenses.length > 0
+                  ? p.activeExpenses
+                  : ["⑥消耗品費", "⑫仕入", "⑯雑費"],
+                ptKinds: Array.isArray(p.ptKinds) && p.ptKinds.length > 0
+                  ? p.ptKinds
+                  : ["楽天P", "Amazon P", "ドコモP", "WAON P", "その他"]
               };
             }
           }
         } catch (e) {}
-        return { txs: [], stocks: [], gifts: [], pts: [] };
+        return {
+          txs: [],
+          stocks: [],
+          gifts: [],
+          pts: [],
+          activeExpenses: ["⑥消耗品費", "⑫仕入", "⑯雑費"],
+          ptKinds: ["楽天P", "Amazon P", "ドコモP", "WAON P", "その他"]
+        };
       }
 
       var state = loadState();
@@ -676,7 +696,9 @@
         txs: state.txs.slice(),
         stocks: state.stocks.slice(),
         gifts: state.gifts.slice(),
-        pts: state.pts.slice()
+        pts: state.pts.slice(),
+        activeExpenses: state.activeExpenses.slice(),
+        ptKinds: state.ptKinds.slice()
       };
 
       function saveState() {
@@ -684,7 +706,9 @@
           txs: state.txs.slice(),
           stocks: state.stocks.slice(),
           gifts: state.gifts.slice(),
-          pts: state.pts.slice()
+          pts: state.pts.slice(),
+          activeExpenses: state.activeExpenses.slice(),
+          ptKinds: state.ptKinds.slice()
         };
         try {
           if (window.localStorage) {
@@ -872,455 +896,3 @@
           document.getElementById("ms-name").value = "";
           document.getElementById("ms-qty").value = "1";
           document.getElementById("ms-total").value = "";
-          document.getElementById("ms-partner").value = "";
-          saveState();
-          showToast("在庫に追加しました");
-        });
-      }
-
-      var giftForm = document.getElementById("gift-form");
-      if (giftForm) {
-        giftForm.addEventListener("submit", function (e) {
-          e.preventDefault();
-          var buyDate = document.getElementById("gift-buy-date").value || todayStr();
-          var amount = Math.max(1, parseInt(document.getElementById("gift-amount").value || "0", 10) || 0);
-          var code = (document.getElementById("gift-code").value || "").trim().toUpperCase();
-          if (!code) return;
-
-          state.gifts.unshift({
-            id: "gft_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            buyDate: buyDate,
-            amount: amount,
-            usedDate: "",
-            usedAmount: 0,
-            code: code
-          });
-          document.getElementById("gift-amount").value = "";
-          document.getElementById("gift-code").value = "";
-          saveState();
-          showToast("Appleギフトを登録しました");
-        });
-      }
-
-      var ptForm = document.getElementById("pt-form");
-      if (ptForm) {
-        ptForm.addEventListener("submit", function (e) {
-          e.preventDefault();
-          var scope = document.getElementById("pt-scope").value;
-          var service = document.getElementById("pt-service").value;
-          var action = scope === "biz" ? "earn" : document.getElementById("pt-action").value;
-          var val = Math.max(1, parseInt(document.getElementById("pt-val").value || "0", 10) || 0);
-          var date = document.getElementById("pt-date").value || todayStr();
-          var memo = (document.getElementById("pt-memo").value || "").trim();
-
-          state.pts.unshift({
-            id: "pt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            scope: scope,
-            service: service,
-            action: action,
-            val: val,
-            date: date,
-            memo: memo
-          });
-          document.getElementById("pt-val").value = "";
-          document.getElementById("pt-memo").value = "";
-          saveState();
-          showToast("ポイントを登録しました");
-        });
-      }
-
-      var presetBtn = document.getElementById("import-excel-preset-btn");
-      if (presetBtn) {
-        presetBtn.addEventListener("click", function () {
-          var exists = state.txs.some(function (t) { return t.id === "preset_sales_excel"; });
-          if (exists) {
-            showToast("すでに取り込み済みです");
-            return;
-          }
-          var d = todayStr();
-          state.txs.push(
-            { id: "preset_sales_excel", category: "①総収入金額", date: d, partner: "Excel引継", name: "①総収入金額（Excel累計）", qty: 1, amount: 6622220, memo: "Excel引継", receiptImg: "" },
-            { id: "preset_buy_excel", category: "⑫仕入", date: d, partner: "Excel引継", name: "⑫仕入れ（Excel累計）", qty: 1, amount: 6563941, memo: "Excel引継", receiptImg: "" },
-            { id: "preset_sup_excel", category: "⑥消耗品費", date: d, partner: "Excel引継", name: "⑥消耗品費（Excel累計）", qty: 1, amount: 2201, memo: "Excel引継", receiptImg: "" },
-            { id: "preset_misc_excel", category: "⑯雑費", date: d, partner: "Excel引継", name: "⑯雑費（Excel累計）", qty: 1, amount: 122201, memo: "Excel引継", receiptImg: "" }
-          );
-          state.pts.push(
-            { id: "preset_pt_1", scope: "biz", service: "楽天P", action: "earn", val: 387108, date: d, memo: "Excel引継" },
-            { id: "preset_pt_2", scope: "biz", service: "Amazon P", action: "earn", val: 60912, date: d, memo: "Excel引継" },
-            { id: "preset_pt_3", scope: "biz", service: "ドコモP", action: "earn", val: 5205, date: d, memo: "Excel引継" },
-            { id: "preset_pt_4", scope: "biz", service: "WAON P", action: "earn", val: 36313, date: d, memo: "Excel引継" },
-            { id: "preset_pt_5", scope: "biz", service: "その他", action: "earn", val: 4422, date: d, memo: "Excel引継" }
-          );
-          saveState();
-          showToast("Excelの累計数値を取り込みました");
-        });
-      }
-
-      var imgModal = document.getElementById("img-modal");
-      var closeModalBtn = document.getElementById("close-modal-btn");
-      if (closeModalBtn && imgModal) {
-        closeModalBtn.addEventListener("click", function () { imgModal.className = "modal-backdrop"; });
-        imgModal.addEventListener("click", function (e) { if (e.target === imgModal) imgModal.className = "modal-backdrop"; });
-      }
-
-      document.addEventListener("click", function (e) {
-        var target = e.target;
-        if (!target) return;
-
-        var navBtn = target.closest ? target.closest(".nav-btn") : null;
-        if (navBtn) {
-          switchPage(navBtn.getAttribute("data-page"));
-          return;
-        }
-
-        if (target.classList.contains("view-img-btn")) {
-          var id = target.getAttribute("data-id");
-          for (var i = 0; i < state.txs.length; i++) {
-            if (state.txs[i].id === id && state.txs[i].receiptImg && imgModal) {
-              document.getElementById("modal-img-title").textContent = state.txs[i].date + " " + state.txs[i].name;
-              document.getElementById("modal-img-view").src = state.txs[i].receiptImg;
-              imgModal.className = "modal-backdrop open";
-              break;
-            }
-          }
-          return;
-        }
-
-        if (target.classList.contains("use-gift-btn")) {
-          var gid = target.getAttribute("data-id");
-          state.gifts = state.gifts.map(function (g) {
-            return g.id === gid ? { id: g.id, buyDate: g.buyDate, amount: g.amount, usedDate: todayStr(), usedAmount: g.amount, code: g.code } : g;
-          });
-          saveState();
-          showToast("使用済みにしました");
-          return;
-        }
-
-        if (target.classList.contains("dec-stock-btn")) {
-          var sid = target.getAttribute("data-id");
-          state.stocks = state.stocks
-            .map(function (s) {
-              if (s.id !== sid) return s;
-              var nextQty = Math.max(0, s.qty - 1);
-              return { id: s.id, name: s.name, qty: nextQty, unitCost: s.unitCost, totalCost: nextQty === 0 ? 0 : Math.round(s.unitCost * nextQty), date: s.date, partner: s.partner };
-            })
-            .filter(function (s) { return s.qty > 0; });
-          saveState();
-          showToast("在庫を1個減らしました");
-          return;
-        }
-
-        if (!target.classList.contains("del-btn")) return;
-        var kind = target.getAttribute("data-kind");
-        var delId = target.getAttribute("data-id");
-        if (kind === "tx") state.txs = state.txs.filter(function (x) { return x.id !== delId; });
-        if (kind === "stock") state.stocks = state.stocks.filter(function (x) { return x.id !== delId; });
-        if (kind === "gift") state.gifts = state.gifts.filter(function (x) { return x.id !== delId; });
-        if (kind === "pt") state.pts = state.pts.filter(function (x) { return x.id !== delId; });
-        saveState();
-        showToast("削除しました");
-      });
-
-      var copyTaxBtn = document.getElementById("copy-tax-btn");
-      if (copyTaxBtn) {
-        copyTaxBtn.addEventListener("click", function () {
-          var inc = document.getElementById("dash-income").textContent;
-          var exp = document.getElementById("dash-expense").textContent;
-          var net = document.getElementById("dash-profit").textContent;
-          var text = "①総収入金額: " + inc + "\n⑰必要経費の計: " + exp + "\n⑱雑所得の金額: " + net;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () {
-              showToast("集計数字をコピーしました");
-            }, function () {
-              showToast("コピーできませんでした");
-            });
-          } else {
-            showToast("コピーできませんでした");
-          }
-        });
-      }
-
-      var exportJsonBtn = document.getElementById("export-json-btn");
-      if (exportJsonBtn) {
-        exportJsonBtn.addEventListener("click", function () {
-          try {
-            var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-            var url = URL.createObjectURL(blob);
-            var a = document.createElement("a");
-            a.href = url;
-            a.download = "fukugyo_tax_backup_" + todayStr() + ".json";
-            a.click();
-            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-            showToast("JSONバックアップを保存しました");
-          } catch (e) {
-            showToast("保存できませんでした");
-          }
-        });
-      }
-
-      var importJsonInput = document.getElementById("import-json-input");
-      if (importJsonInput) {
-        importJsonInput.addEventListener("change", function (e) {
-          var file = e.target.files && e.target.files[0];
-          if (!file) return;
-          var reader = new FileReader();
-          reader.onload = function () {
-            try {
-              var p = JSON.parse(String(reader.result || "{}"));
-              state = {
-                txs: Array.isArray(p.txs) ? p.txs : [],
-                stocks: Array.isArray(p.stocks) ? p.stocks : [],
-                gifts: Array.isArray(p.gifts) ? p.gifts : [],
-                pts: Array.isArray(p.pts) ? p.pts : []
-              };
-              saveState();
-              showToast("復元しました");
-            } catch (err) {
-              showToast("JSONの読み込みに失敗しました");
-            }
-          };
-          reader.readAsText(file);
-          e.target.value = "";
-        });
-      }
-
-      var exportCsvBtn = document.getElementById("export-csv-btn");
-      if (exportCsvBtn) {
-        exportCsvBtn.addEventListener("click", function () {
-          try {
-            var rows = [["種別/科目", "日付", "品名・用途", "個数", "金額", "取引先", "備考"]];
-            state.txs.forEach(function (t) {
-              rows.push([t.category, t.date, t.name, t.qty, t.amount, t.partner, t.memo]);
-            });
-            state.pts.forEach(function (p) {
-              rows.push([
-                p.scope === "biz" ? "ポイント収入(" + p.service + ")" : "私用ポイント(" + p.service + ")",
-                p.date,
-                p.service,
-                1,
-                p.action === "use" ? -p.val : p.val,
-                "",
-                p.memo
-              ]);
-            });
-            state.gifts.forEach(function (g) {
-              rows.push([
-                "appleギフト",
-                g.buyDate,
-                g.code,
-                1,
-                g.amount,
-                g.usedDate ? "使用日:" + g.usedDate : "未消化",
-                "残高:" + (g.amount - g.usedAmount)
-              ]);
-            });
-            var csvContent = "\uFEFF" + rows.map(function (r) {
-              return r.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(",");
-            }).join("\n");
-            var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-            var url = URL.createObjectURL(blob);
-            var a = document.createElement("a");
-            a.href = url;
-            a.download = "確定申告データ_" + todayStr() + ".csv";
-            a.click();
-            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-            showToast("CSVを保存しました");
-          } catch (e) {
-            showToast("CSV出力に失敗しました");
-          }
-        });
-      }
-
-      function renderAll() {
-        var salesIncome = 0;
-        var expMap = {};
-        NTA_EXPENSE_DEFS.forEach(function (d) { expMap[d.key] = 0; });
-
-        state.txs.forEach(function (t) {
-          var amt = Number(t.amount || 0);
-          if (t.category === "①総収入金額") {
-            salesIncome += amt;
-          } else if (Object.prototype.hasOwnProperty.call(expMap, t.category)) {
-            expMap[t.category] += amt;
-          } else {
-            expMap["⑯雑費"] += amt;
-          }
-        });
-
-        var bizPtTotal = 0;
-        var privPtNet = 0;
-        state.pts.forEach(function (p) {
-          var v = Number(p.val || 0);
-          if (p.scope === "biz") {
-            bizPtTotal += v;
-          } else {
-            privPtNet += p.action === "use" ? -v : v;
-          }
-        });
-
-        var totalIncome = salesIncome + bizPtTotal;
-
-        var stockTotalQty = 0;
-        var stockTotalCost = 0;
-        state.stocks.forEach(function (s) {
-          stockTotalQty += Number(s.qty || 0);
-          stockTotalCost += Number(s.totalCost || 0);
-        });
-
-        var rawPurchase = expMap["⑫仕入"] || 0;
-        var cogsNet = Math.max(0, rawPurchase - stockTotalCost);
-        expMap["⑫仕入"] = cogsNet;
-
-        var totalExpense = 0;
-        Object.keys(expMap).forEach(function (k) { totalExpense += expMap[k]; });
-        var netMiscIncome = totalIncome - totalExpense;
-
-        var giftUnspent = 0;
-        state.gifts.forEach(function (g) {
-          giftUnspent += Math.max(0, Number(g.amount || 0) - Number(g.usedAmount || 0));
-        });
-
-        document.getElementById("dash-income").textContent = formatYen(totalIncome);
-        document.getElementById("dash-expense").textContent = formatYen(totalExpense);
-        document.getElementById("dash-profit").textContent = formatYen(netMiscIncome);
-        document.getElementById("dash-stock").textContent = stockTotalQty + "個 / " + formatYen(stockTotalCost);
-        document.getElementById("dash-gift-bal").textContent = formatYen(giftUnspent);
-        document.getElementById("dash-priv-pt").textContent = formatPt(privPtNet);
-        document.getElementById("stock-total-badge").textContent = stockTotalQty + "個 / " + formatYen(stockTotalCost);
-        document.getElementById("gift-unspent-badge").textContent = "未消化 " + formatYen(giftUnspent);
-
-        try {
-          var raw = (window.localStorage && window.localStorage.getItem(STORAGE_KEY)) || JSON.stringify(memoryData);
-          document.getElementById("storage-usage").textContent = "保存データ使用量: " + formatKb(raw.length);
-        } catch (e) {
-          document.getElementById("storage-usage").textContent = "保存データ使用量: 0 KB";
-        }
-
-        if (saleStockSelect) {
-          var prevSelected = saleStockSelect.value;
-          saleStockSelect.innerHTML =
-            '<option value="">-- 在庫から選ばず手入力する --</option>' +
-            state.stocks.map(function (s) {
-              return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + "（残" + s.qty + "個 / 仕入" + formatYen(s.totalCost) + "）</option>";
-            }).join("");
-          if (prevSelected) saleStockSelect.value = prevSelected;
-        }
-
-        var txListEl = document.getElementById("tx-list");
-        document.getElementById("tx-count").textContent = state.txs.length + "件";
-        if (state.txs.length === 0) {
-          txListEl.innerHTML = '<div class="item-sub">まだ取引データがありません。</div>';
-        } else {
-          txListEl.innerHTML = state.txs.map(function (t) {
-            var imgHtml = t.receiptImg
-              ? '<div class="img-preview-box"><img src="' + t.receiptImg + '" class="thumb view-img-btn" data-id="' + escapeHtml(t.id) + '" alt="レシート" /></div>'
-              : "";
-            return (
-              '<div class="list-item">' +
-                '<div>' +
-                  '<div class="item-main"><span class="badge">' + escapeHtml(t.category) + "</span> " + escapeHtml(t.name) + "（" + t.qty + "個）</div>" +
-                  '<div class="item-sub">' + escapeHtml(t.date) + " ・ " + formatYen(t.amount) + (t.partner ? " ・ " + escapeHtml(t.partner) : "") + (t.memo ? " ・ " + escapeHtml(t.memo) : "") + "</div>" +
-                  imgHtml +
-                "</div>" +
-                '<button type="button" class="btn btn-danger del-btn" data-kind="tx" data-id="' + escapeHtml(t.id) + '">削除</button>' +
-              "</div>"
-            );
-          }).join("");
-        }
-
-        var stockListEl = document.getElementById("stock-list");
-        if (state.stocks.length === 0) {
-          stockListEl.innerHTML = '<div class="item-sub">現在在庫はありません。</div>';
-        } else {
-          stockListEl.innerHTML = state.stocks.map(function (s) {
-            return (
-              '<div class="list-item">' +
-                '<div>' +
-                  '<div class="item-main">' + escapeHtml(s.name) + ' <span class="badge">残 ' + s.qty + "個</span></div>" +
-                  '<div class="item-sub">仕入合計: ' + formatYen(s.totalCost) + "（単価 " + formatYen(s.unitCost) + "） ・ " + escapeHtml(s.date) + (s.partner ? " ・ " + escapeHtml(s.partner) : "") + "</div>" +
-                "</div>" +
-                '<div style="display:flex; gap:6px;">' +
-                  '<button type="button" class="btn btn-sm dec-stock-btn" data-id="' + escapeHtml(s.id) + '">-1個</button>' +
-                  '<button type="button" class="btn btn-danger del-btn" data-kind="stock" data-id="' + escapeHtml(s.id) + '">削除</button>' +
-                "</div>" +
-              "</div>"
-            );
-          }).join("");
-        }
-
-        var giftListEl = document.getElementById("gift-list");
-        if (state.gifts.length === 0) {
-          giftListEl.innerHTML = '<div class="item-sub">登録されたギフトはありません。</div>';
-        } else {
-          giftListEl.innerHTML = state.gifts.map(function (g) {
-            var remain = Math.max(0, Number(g.amount || 0) - Number(g.usedAmount || 0));
-            var isUsed = remain === 0;
-            return (
-              '<div class="list-item">' +
-                '<div>' +
-                  '<div class="item-main">' + formatYen(g.amount) + ' <span class="badge">' + (isUsed ? "使用済 (" + escapeHtml(g.usedDate) + ")" : "残高 " + formatYen(remain)) + "</span></div>" +
-                  '<div class="item-sub">購入日: ' + escapeHtml(g.buyDate) + ' ・ コード: <span class="code-mono">' + escapeHtml(g.code) + "</span></div>" +
-                "</div>" +
-                '<div style="display:flex; gap:6px; align-items:center;">' +
-                  (!isUsed ? '<button type="button" class="btn btn-sm btn-warn use-gift-btn" data-id="' + escapeHtml(g.id) + '">使用済みにする</button>' : "") +
-                  '<button type="button" class="btn btn-danger del-btn" data-kind="gift" data-id="' + escapeHtml(g.id) + '">削除</button>' +
-                "</div>" +
-              "</div>"
-            );
-          }).join("");
-        }
-
-        var ptListEl = document.getElementById("pt-list");
-        if (state.pts.length === 0) {
-          ptListEl.innerHTML = '<div class="item-sub">ポイント履歴はありません。</div>';
-        } else {
-          ptListEl.innerHTML = state.pts.map(function (p) {
-            var tag = p.scope === "biz" ? "副業収入Pt" : "私用Pt";
-            var sign = p.action === "use" ? "−" : "＋";
-            return (
-              '<div class="list-item">' +
-                '<div>' +
-                  '<div class="item-main"><span class="badge">' + tag + "</span> " + escapeHtml(p.service) + " " + sign + Number(p.val).toLocaleString("ja-JP") + " pt</div>" +
-                  '<div class="item-sub">' + escapeHtml(p.date) + (p.memo ? " ・ " + escapeHtml(p.memo) : "") + "</div>" +
-                "</div>" +
-                '<button type="button" class="btn btn-danger del-btn" data-kind="pt" data-id="' + escapeHtml(p.id) + '">削除</button>' +
-              "</div>"
-            );
-          }).join("");
-        }
-
-        var ntaTbody = document.getElementById("nta-tbody");
-        var incomeRow =
-          '<tr class="highlight-row">' +
-            '<td class="subject">①総収入金額</td>' +
-            '<td class="desc">売上（' + formatYen(salesIncome) + "）＋ 副業ポイント収入（" + formatYen(bizPtTotal) + "）</td>" +
-            '<td class="num">' + formatYen(totalIncome) + "</td>" +
-          "</tr>";
-        var expRows = NTA_EXPENSE_DEFS.map(function (d) {
-          return (
-            "<tr>" +
-              '<td class="subject">' + escapeHtml(d.key) + "</td>" +
-              '<td class="desc">' + escapeHtml(d.desc) + "</td>" +
-              '<td class="num">' + formatYen(expMap[d.key] || 0) + "</td>" +
-            "</tr>"
-          );
-        }).join("");
-        var summaryRows =
-          '<tr class="highlight-row">' +
-            '<td class="subject">⑰必要経費の計</td>' +
-            '<td class="desc">②〜⑯までの合計額</td>' +
-            '<td class="num">' + formatYen(totalExpense) + "</td>" +
-          "</tr>" +
-          '<tr class="highlight-row">' +
-            '<td class="subject">⑱雑所得の金額</td>' +
-            '<td class="desc">① − ⑰ で求めた金額</td>' +
-            '<td class="num pos">' + formatYen(netMiscIncome) + "</td>" +
-          "</tr>";
-        ntaTbody.innerHTML = incomeRow + expRows + summaryRows;
-      }
-
-      renderAll();
-    })();
-  </script>
-</body>
-</html>
