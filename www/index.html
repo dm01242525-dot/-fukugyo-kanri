@@ -22,25 +22,43 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       width: 100%;
+      height: 100vh;
+      height: 100dvh;
       max-width: 100vw;
-      overflow-x: hidden;
       margin: 0;
-      padding: 0 0 84px 0;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
       line-height: 1.45;
     }
     header {
-      position: sticky;
-      top: 0;
+      flex: 0 0 auto;
       z-index: 20;
       background: #0f172a;
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    header h1 { margin: 0; font-size: 15px; font-weight: 700; }
-    header .sub { font-size: 11px; color: var(--muted); }
+    header h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    header .sub {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
     .btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -68,7 +86,16 @@
       font-size: 12px;
     }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
-    main { max-width: 720px; margin: 0 auto; padding: 12px; }
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 20px 12px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .page { display: none; }
     .page.active { display: block; }
     .card {
@@ -181,15 +208,13 @@
       color: #f8fafc;
     }
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100vw;
-      max-width: 100%;
+      flex: 0 0 auto;
+      width: 100%;
       z-index: 30;
       background: #0f172a;
       border-top: 1px solid var(--border);
       display: flex;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       touch-action: manipulation;
     }
     .nav-btn {
@@ -198,7 +223,7 @@
       background: none;
       border: none;
       color: var(--muted);
-      padding: 12px 1px;
+      padding: 11px 2px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -215,7 +240,7 @@
     }
     .toast {
       position: fixed;
-      bottom: 76px;
+      bottom: 64px;
       left: 50%;
       transform: translateX(-50%);
       background: #0284c7;
@@ -286,10 +311,10 @@
 <body>
   <header>
     <h1>副業申告・在庫＆ギフト管理</h1>
-    <div class="sub">国税庁雑所得様式・バーコード在庫・ギフト残高管理</div>
+    <div class="sub">雑所得・在庫・ギフト</div>
   </header>
 
-  <main>
+  <main id="main-scroll">
     <section id="page-dash" class="page active">
       <div class="card">
         <div class="card-title">
@@ -472,102 +497,4 @@
               <input type="date" id="ms-date" required />
             </div>
             <div class="form-row">
-              <label for="ms-partner">仕入先</label>
-              <input type="text" id="ms-partner" placeholder="例: ヨドバシ" />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">在庫リストに追加</button>
-        </form>
-      </div>
-    </section>
-
-    <section id="page-gift" class="page">
-      <div class="card">
-        <div class="card-title">
-          <span>ギフトカード管理（未使用合計・一部利用）</span>
-          <span class="badge" id="gift-unspent-badge">未使用合計 ¥0</span>
-        </div>
-        <div class="stat-box" style="margin-bottom:12px;">
-          <div class="stat-label">使ってないギフトカード合計残高</div>
-          <div class="stat-val pos" id="gift-total-unused-big">¥0</div>
-        </div>
-        <form id="gift-form">
-          <div class="form-row">
-            <label for="gift-ocr-input">ギフト画面の写真・スクショ添付（任意）</label>
-            <input type="file" id="gift-ocr-input" accept="image/*" />
-            <div class="item-sub" id="gift-ocr-status" style="margin-top:4px; color:#38bdf8;"></div>
-          </div>
-          <div class="grid-2">
-            <div class="form-row">
-              <label for="gift-buy-date">購入日</label>
-              <input type="date" id="gift-buy-date" required />
-            </div>
-            <div class="form-row">
-              <label for="gift-amount">額面・購入金額（円）</label>
-              <input type="number" id="gift-amount" min="1" step="1" placeholder="例: 10000" required />
-            </div>
-          </div>
-          <div class="form-row">
-            <label for="gift-code">ギフトコード / メモ</label>
-            <div style="display:flex; gap:6px;">
-              <input type="text" id="gift-code" placeholder="例: XDY9J4MQFD4T5VTM" required />
-              <button type="button" class="btn btn-sm" id="copy-draft-code-btn" style="white-space:nowrap;">コピー</button>
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">ギフトカードを登録</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="card-title">ギフトカード一覧（好きな金額を差し引き）</div>
-        <div class="item-sub" style="margin-bottom:8px;">
-          例：¥10,000 の残高から ¥5,000 だけ使う場合は、引く額欄に「5000」と入れて「金額を引く」を押してください。
-        </div>
-        <div id="gift-list"><div class="item-sub">登録されたギフトはありません。</div></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">副業ポイント収入（①総収入金額へ合算）</div>
-        <div class="form-row">
-          <label for="new-pt-kind-input">ポイント項目を追加（例: メルカリP / モッピー / dポイント）</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="new-pt-kind-input" placeholder="新しいポイント名を入力" />
-            <button type="button" class="btn btn-sm btn-success" id="add-pt-kind-btn" style="white-space:nowrap;">＋追加</button>
-          </div>
-        </div>
-        <form id="pt-form">
-          <div class="grid-2">
-            <div class="form-row">
-              <label for="pt-service">ポイント種類</label>
-              <select id="pt-service"></select>
-            </div>
-            <div class="form-row">
-              <label for="pt-val">ポイント数（円相当）</label>
-              <input type="number" id="pt-val" min="1" step="1" placeholder="例: 1650" required />
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="form-row">
-              <label for="pt-date">日付</label>
-              <input type="date" id="pt-date" required />
-            </div>
-            <div class="form-row">
-              <label for="pt-memo">備考</label>
-              <input type="text" id="pt-memo" placeholder="例: SPU還元" />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">ポイント収入を登録</button>
-        </form>
-        <div id="pt-summary" style="margin-top:12px;"></div>
-        <div id="pt-list" style="margin-top:10px;"></div>
-      </div>
-    </section>
-
-    <section id="page-tax" class="page">
-      <div class="card">
-        <div class="card-title">
-          <span>副業に係る雑所得の金額の計算表</span>
-          <button type="button" class="btn btn-sm" id="copy-tax-btn">数値コピー</button>
-        </div>
-        <div class="form-row">
-          <label for="a
+              <label for="ms-partner">仕入
