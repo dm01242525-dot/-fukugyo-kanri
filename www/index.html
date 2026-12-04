@@ -18,24 +18,25 @@
       --warn: #f59e0b;
       --danger: #ef4444;
       --radius: 12px;
-      --nav-h: 56px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       width: 100%;
-      min-height: 100vh;
-      min-height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
       max-width: 100vw;
       margin: 0;
       padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
       line-height: 1.45;
     }
     header {
-      position: sticky;
-      top: 0;
+      flex: 0 0 auto;
       z-index: 20;
       background: #0f172a;
       border-bottom: 1px solid var(--border);
@@ -86,10 +87,14 @@
     }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
     main#main-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: 12px 12px calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 24px) 12px;
+      padding: 12px 12px 20px 12px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .page { display: none; }
     .page.active { display: block; }
@@ -243,16 +248,13 @@
       color: #f8fafc;
     }
     .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      flex: 0 0 auto;
       width: 100%;
       z-index: 30;
       background: #0f172a;
       border-top: 1px solid var(--border);
       display: flex;
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       touch-action: manipulation;
     }
     .nav-btn {
@@ -261,7 +263,7 @@
       background: none;
       border: none;
       color: var(--muted);
-      padding: 11px 1px;
+      padding: 10px 1px;
       font-size: 10px;
       font-weight: 700;
       cursor: pointer;
@@ -278,7 +280,7 @@
     }
     .toast {
       position: fixed;
-      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+      bottom: 76px;
       left: 50%;
       transform: translateX(-50%);
       background: #0284c7;
@@ -347,7 +349,6 @@
   </header>
 
   <main id="main-scroll">
-    <!-- 1. 概要 -->
     <section id="page-dash" class="page active">
       <div class="card">
         <div class="card-title">
@@ -400,7 +401,6 @@
       </div>
     </section>
 
-    <!-- 2. 取引 -->
     <section id="page-tx" class="page">
       <div class="card">
         <div class="card-title">取引・仕入・経費の登録</div>
@@ -475,7 +475,6 @@
       </div>
     </section>
 
-    <!-- 3. 在庫 -->
     <section id="page-stock" class="page">
       <div class="card">
         <div class="card-title">
@@ -487,7 +486,7 @@
           <input type="text" id="stock-search" placeholder="品名や仕入先を入力して絞り込み" />
         </div>
         <div class="item-sub" style="margin-bottom:10px;">
-          「⑫ 仕入」で登録した商品が自動でここに入ります。1個売れた・使ったときは「1個減らす（-1個）」を押すと1個単位で残数と原価が更新されます。
+          「⑫ 仕入」で登録した商品が自動でここに入ります。1個売れた・使ったときは「1個減らす」を押すと1個単位で残数と原価が更新されます。
         </div>
         <div id="stock-list"><div class="item-sub">現在在庫はありません。</div></div>
       </div>
@@ -525,7 +524,6 @@
       </div>
     </section>
 
-    <!-- 4. ギフト -->
     <section id="page-gift" class="page">
       <div class="card">
         <div class="card-title">
@@ -572,7 +570,6 @@
       </div>
     </section>
 
-    <!-- 5. ポイント -->
     <section id="page-point" class="page">
       <div class="card">
         <div class="card-title">
@@ -600,4 +597,1097 @@
           <div class="grid-2">
             <div class="form-row">
               <label for="pt-date">日付</label>
-              <input type="date" 
+              <input type="date" id="pt-date" required />
+            </div>
+            <div class="form-row">
+              <label for="pt-memo">備考</label>
+              <input type="text" id="pt-memo" placeholder="例: SPU還元" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">ポイント収入を登録</button>
+        </form>
+        <div id="pt-summary" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">ポイント履歴一覧</div>
+        <div id="pt-list"><div class="item-sub">ポイント履歴はありません。</div></div>
+      </div>
+    </section>
+
+    <section id="page-tax" class="page">
+      <div class="card">
+        <div class="card-title">
+          <span>副業に係る雑所得の金額の計算表</span>
+          <button type="button" class="btn btn-sm" id="copy-tax-btn">数値コピー</button>
+        </div>
+        <div class="form-row">
+          <label for="add-tax-cat-select">使わない項目は除外済みです（必要なら科目を追加可能）</label>
+          <div style="display:flex; gap:6px;">
+            <select id="add-tax-cat-select"></select>
+            <button type="button" class="btn btn-sm btn-success" id="add-tax-cat-btn" style="white-space:nowrap;">＋科目追加</button>
+          </div>
+        </div>
+        <div class="item-sub" style="margin-bottom:8px;">
+          ※⑫仕入は「年間仕入高 − 期末在庫原価（売上原価）」で自動計算しています。
+        </div>
+        <table class="nta-table">
+          <thead>
+            <tr>
+              <th>科目</th>
+              <th>内容等</th>
+              <th>金額</th>
+            </tr>
+          </thead>
+          <tbody id="nta-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="bottom-nav" aria-label="メインナビゲーション">
+    <button type="button" class="nav-btn active" data-page="page-dash">概要</button>
+    <button type="button" class="nav-btn" data-page="page-tx">取引</button>
+    <button type="button" class="nav-btn" data-page="page-stock">在庫</button>
+    <button type="button" class="nav-btn" data-page="page-gift">ギフト</button>
+    <button type="button" class="nav-btn" data-page="page-point">ポイント</button>
+    <button type="button" class="nav-btn" data-page="page-tax">集計表</button>
+  </nav>
+
+  <div class="modal-backdrop" id="img-modal">
+    <div class="modal-card">
+      <div class="card-title" style="margin:0;">
+        <span id="modal-img-title">証憑画像</span>
+        <button type="button" class="btn btn-sm" id="close-modal-btn">閉じる</button>
+      </div>
+      <img id="modal-img-view" alt="拡大画像" />
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "fukugyo_nta_apk_v12";
+      var draftReceiptDataUrl = "";
+      var toastTimer = null;
+
+      var memoryData = {
+        txs: [],
+        stocks: [],
+        gifts: [],
+        pts: [],
+        presets: ["送料", "梱包材・封筒", "販売手数料"],
+        activeExpenses: ["⑥消耗品費", "⑫仕入", "⑯雑費"],
+        ptKinds: ["楽天P", "Amazon P", "ドコモP", "WAON P", "その他"]
+      };
+
+      var ALL_EXPENSE_DEFS = [
+        { key: "②旅費交通費", desc: "取引先へ移動するための交通費・駐車場代等" },
+        { key: "③通信費", desc: "業務で使用する携帯電話・ネット・切手代等" },
+        { key: "④接待交際費", desc: "取引先との打ち合わせ飲食代等" },
+        { key: "⑤損害保険料", desc: "業務で使用する車などの保険料" },
+        { key: "⑥消耗品費", desc: "梱包材・封筒・印刷代・事務用品の購入費等" },
+        { key: "⑦会議・研修費", desc: "打ち合わせスペース・会議支出費用等" },
+        { key: "⑧車両・燃料費", desc: "業務で使用する車のガソリン代・修理代等" },
+        { key: "⑨事務所経費", desc: "事務所の家賃・水道光熱費等" },
+        { key: "⑩租税公課", desc: "業務で使用する車の自動車税等" },
+        { key: "⑪広告宣伝費", desc: "チラシ代・広告費等" },
+        { key: "⑫仕入", desc: "販売用商品の仕入（期末在庫分を控除した売上原価）" },
+        { key: "⑬外注工賃", desc: "他人に仕事を依頼したときの依頼料等" },
+        { key: "⑭修繕費", desc: "業務で使用するパソコンの修理費用等" },
+        { key: "⑮減価償却費", desc: "減価償却費の計算明細分" },
+        { key: "⑯雑費", desc: "送料・販売手数料・上記②〜⑮に当てはまらない費用" }
+      ];
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function setText(id, val) {
+        var el = $(id);
+        if (el) el.textContent = String(val);
+      }
+
+      function showToast(msg) {
+        var el = $("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.className = "toast show";
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.className = "toast";
+        }, 2000);
+      }
+
+      function copyText(text, successMsg) {
+        var val = String(text || "").trim();
+        if (!val) {
+          showToast("コピーする文字がありません");
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).then(function () {
+              showToast(successMsg || "コピーしました");
+            }, function () {
+              showToast("コピーできませんでした");
+            });
+            return;
+          }
+        } catch (e) {}
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = val;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(successMsg || "コピーしました");
+        } catch (e2) {
+          showToast("コピーできませんでした");
+        }
+      }
+
+      function todayStr() {
+        var d = new Date();
+        var m = String(d.getMonth() + 1);
+        var day = String(d.getDate());
+        return d.getFullYear() + "-" + (m.length === 1 ? "0" + m : m) + "-" + (day.length === 1 ? "0" + day : day);
+      }
+
+      function formatYen(num) {
+        return "¥" + Math.round(Number(num || 0)).toLocaleString("ja-JP");
+      }
+
+      function formatKb(bytes) {
+        var kb = Math.round((bytes || 0) / 1024);
+        return kb >= 1024 ? (kb / 1024).toFixed(2) + " MB" : kb + " KB";
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function loadState() {
+        try {
+          if (window.localStorage) {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              var p = JSON.parse(raw);
+              return {
+                txs: Array.isArray(p.txs) ? p.txs : [],
+                stocks: Array.isArray(p.stocks) ? p.stocks : [],
+                gifts: Array.isArray(p.gifts) ? p.gifts : [],
+                pts: Array.isArray(p.pts) ? p.pts : [],
+                presets: Array.isArray(p.presets) && p.presets.length > 0 ? p.presets : ["送料", "梱包材・封筒", "販売手数料"],
+                activeExpenses: Array.isArray(p.activeExpenses) && p.activeExpenses.length > 0
+                  ? p.activeExpenses
+                  : ["⑥消耗品費", "⑫仕入", "⑯雑費"],
+                ptKinds: Array.isArray(p.ptKinds) && p.ptKinds.length > 0
+                  ? p.ptKinds
+                  : ["楽天P", "Amazon P", "ドコモP", "WAON P", "その他"]
+              };
+            }
+          }
+        } catch (e) {}
+        return {
+          txs: [],
+          stocks: [],
+          gifts: [],
+          pts: [],
+          presets: ["送料", "梱包材・封筒", "販売手数料"],
+          activeExpenses: ["⑥消耗品費", "⑫仕入", "⑯雑費"],
+          ptKinds: ["楽天P", "Amazon P", "ドコモP", "WAON P", "その他"]
+        };
+      }
+
+      var state = loadState();
+      memoryData = {
+        txs: state.txs.slice(),
+        stocks: state.stocks.slice(),
+        gifts: state.gifts.slice(),
+        pts: state.pts.slice(),
+        presets: state.presets.slice(),
+        activeExpenses: state.activeExpenses.slice(),
+        ptKinds: state.ptKinds.slice()
+      };
+
+      function saveState() {
+        memoryData = {
+          txs: state.txs.slice(),
+          stocks: state.stocks.slice(),
+          gifts: state.gifts.slice(),
+          pts: state.pts.slice(),
+          presets: state.presets.slice(),
+          activeExpenses: state.activeExpenses.slice(),
+          ptKinds: state.ptKinds.slice()
+        };
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+        } catch (e) {
+          showToast("保存容量制限のため一時表示で保存しました");
+        }
+        renderAll();
+      }
+
+      function rememberPresetName(name) {
+        var trimmed = String(name || "").trim();
+        if (!trimmed) return;
+        state.presets = [trimmed].concat(state.presets.filter(function (x) { return x !== trimmed; })).slice(0, 12);
+      }
+
+      function switchPage(targetId) {
+        if (!targetId) return;
+        var navBtns = document.querySelectorAll(".nav-btn");
+        for (var i = 0; i < navBtns.length; i++) {
+          var b = navBtns[i];
+          b.className = b.getAttribute("data-page") === targetId ? "nav-btn active" : "nav-btn";
+        }
+        var pages = document.querySelectorAll(".page");
+        for (var j = 0; j < pages.length; j++) {
+          var p = pages[j];
+          p.className = p.id === targetId ? "page active" : "page";
+        }
+        var mainEl = $("main-scroll");
+        if (mainEl) mainEl.scrollTop = 0;
+      }
+
+      var bottomNav = $("bottom-nav");
+      if (bottomNav) {
+        bottomNav.addEventListener("click", function (e) {
+          var el = e.target;
+          while (el && el !== bottomNav && !el.getAttribute("data-page")) {
+            el = el.parentNode;
+          }
+          if (el && el.getAttribute) {
+            var pg = el.getAttribute("data-page");
+            if (pg) switchPage(pg);
+          }
+        });
+      }
+
+      ["tx-date", "ms-date", "gift-buy-date", "pt-date"].forEach(function (id) {
+        var el = $(id);
+        if (el && !el.value) el.value = todayStr();
+      });
+
+      if ($("stock-search")) $("stock-search").addEventListener("input", renderAll);
+
+      var txCatSelect = $("tx-category");
+      var salePickerBox = $("sale-stock-picker-box");
+      var saleStockSelect = $("sale-stock-select");
+
+      function syncSalePickerVisibility() {
+        if (!salePickerBox || !txCatSelect) return;
+        salePickerBox.style.display = txCatSelect.value === "①総収入金額" ? "block" : "none";
+      }
+      if (txCatSelect) {
+        txCatSelect.addEventListener("change", syncSalePickerVisibility);
+        syncSalePickerVisibility();
+      }
+
+      if (saleStockSelect) {
+        saleStockSelect.addEventListener("change", function () {
+          var stockId = saleStockSelect.value;
+          if (!stockId) return;
+          for (var i = 0; i < state.stocks.length; i++) {
+            if (state.stocks[i].id === stockId) {
+              if ($("tx-name")) $("tx-name").value = state.stocks[i].name;
+              if ($("tx-qty")) $("tx-qty").value = "1";
+              break;
+            }
+          }
+        });
+      }
+
+      var receiptInput = $("tx-receipt");
+      if (receiptInput) {
+        receiptInput.addEventListener("change", function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) {
+            draftReceiptDataUrl = "";
+            if ($("tx-draft-img-box")) $("tx-draft-img-box").style.display = "none";
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+              var maxW = 800;
+              var w = img.width || maxW;
+              var h = img.height || maxW;
+              if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+              }
+              var canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              draftReceiptDataUrl = canvas.toDataURL("image/jpeg", 0.7);
+              if ($("tx-draft-preview")) $("tx-draft-preview").src = draftReceiptDataUrl;
+              setText("tx-draft-meta", file.name || "写真");
+              if ($("tx-draft-img-box")) $("tx-draft-img-box").style.display = "flex";
+            };
+            img.src = String(reader.result || "");
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if ($("clear-draft-img-btn")) {
+        $("clear-draft-img-btn").addEventListener("click", function () {
+          draftReceiptDataUrl = "";
+          if (receiptInput) receiptInput.value = "";
+          if ($("tx-draft-img-box")) $("tx-draft-img-box").style.display = "none";
+        });
+      }
+
+      if ($("tx-form")) {
+        $("tx-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var category = txCatSelect ? txCatSelect.value : "①総収入金額";
+          var date = $("tx-date") && $("tx-date").value ? $("tx-date").value : todayStr();
+          var partner = $("tx-partner") ? String($("tx-partner").value || "").trim() : "";
+          var name = $("tx-name") ? String($("tx-name").value || "").trim() : "";
+          var qty = Math.max(1, parseInt(($("tx-qty") && $("tx-qty").value) || "1", 10) || 1);
+          var amount = Math.max(0, parseInt(($("tx-amount") && $("tx-amount").value) || "0", 10) || 0);
+          var memo = $("tx-memo") ? String($("tx-memo").value || "").trim() : "";
+          var selectedStockId = category === "①総収入金額" && saleStockSelect ? saleStockSelect.value : "";
+
+          if (category === "⑫仕入") {
+            state.stocks.unshift({
+              id: "stk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              name: name,
+              qty: qty,
+              unitCost: qty > 0 ? amount / qty : amount,
+              totalCost: amount,
+              date: date,
+              partner: partner
+            });
+          }
+
+          if (category === "①総収入金額" && selectedStockId) {
+            state.stocks = state.stocks
+              .map(function (s) {
+                if (s.id !== selectedStockId) return s;
+                var remainQty = Math.max(0, s.qty - qty);
+                var remainCost = remainQty === 0 ? 0 : Math.round(s.unitCost * remainQty);
+                return { id: s.id, name: s.name, qty: remainQty, unitCost: s.unitCost, totalCost: remainCost, date: s.date, partner: s.partner };
+              })
+              .filter(function (s) { return s.qty > 0; });
+          }
+
+          rememberPresetName(name);
+
+          state.txs.unshift({
+            id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            category: category,
+            date: date,
+            partner: partner,
+            name: name,
+            qty: qty,
+            amount: amount,
+            memo: memo,
+            receiptImg: draftReceiptDataUrl || ""
+          });
+
+          if ($("tx-partner")) $("tx-partner").value = "";
+          if ($("tx-name")) $("tx-name").value = "";
+          if ($("tx-qty")) $("tx-qty").value = "1";
+          if ($("tx-amount")) $("tx-amount").value = "";
+          if ($("tx-memo")) $("tx-memo").value = "";
+          if (saleStockSelect) saleStockSelect.value = "";
+          draftReceiptDataUrl = "";
+          if (receiptInput) receiptInput.value = "";
+          if ($("tx-draft-img-box")) $("tx-draft-img-box").style.display = "none";
+          saveState();
+          showToast("登録しました");
+        });
+      }
+
+      if ($("manual-stock-form")) {
+        $("manual-stock-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = $("ms-name") ? String($("ms-name").value || "").trim() : "";
+          var qty = Math.max(1, parseInt(($("ms-qty") && $("ms-qty").value) || "1", 10) || 1);
+          var totalCost = Math.max(0, parseInt(($("ms-total") && $("ms-total").value) || "0", 10) || 0);
+          var date = $("ms-date") && $("ms-date").value ? $("ms-date").value : todayStr();
+          var partner = $("ms-partner") ? String($("ms-partner").value || "").trim() : "";
+
+          rememberPresetName(name);
+
+          state.stocks.unshift({
+            id: "stk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            name: name,
+            qty: qty,
+            unitCost: totalCost / qty,
+            totalCost: totalCost,
+            date: date,
+            partner: partner
+          });
+          if ($("ms-name")) $("ms-name").value = "";
+          if ($("ms-qty")) $("ms-qty").value = "1";
+          if ($("ms-total")) $("ms-total").value = "";
+          if ($("ms-partner")) $("ms-partner").value = "";
+          saveState();
+          showToast("在庫に追加しました");
+        });
+      }
+
+      if ($("gift-ocr-input")) {
+        $("gift-ocr-input").addEventListener("change", function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          setText("gift-ocr-status", "写真を選択しました（金額とコードを確認・入力してください）");
+        });
+      }
+
+      if ($("copy-draft-code-btn")) {
+        $("copy-draft-code-btn").addEventListener("click", function () {
+          copyText($("gift-code") ? $("gift-code").value : "", "ギフトコードをコピーしました");
+        });
+      }
+
+      if ($("gift-form")) {
+        $("gift-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var buyDate = $("gift-buy-date") && $("gift-buy-date").value ? $("gift-buy-date").value : todayStr();
+          var amount = Math.max(1, parseInt(($("gift-amount") && $("gift-amount").value) || "0", 10) || 0);
+          var code = $("gift-code") ? String($("gift-code").value || "").trim().toUpperCase() : "";
+          if (!code) return;
+
+          state.gifts.unshift({
+            id: "gft_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            buyDate: buyDate,
+            amount: amount,
+            usedDate: "",
+            usedAmount: 0,
+            code: code
+          });
+          if ($("gift-amount")) $("gift-amount").value = "";
+          if ($("gift-code")) $("gift-code").value = "";
+          if ($("gift-ocr-input")) $("gift-ocr-input").value = "";
+          setText("gift-ocr-status", "");
+          saveState();
+          showToast("ギフトカードを登録しました");
+        });
+      }
+
+      if ($("add-pt-kind-btn")) {
+        $("add-pt-kind-btn").addEventListener("click", function () {
+          var inp = $("new-pt-kind-input");
+          var name = inp ? String(inp.value || "").trim() : "";
+          if (!name) {
+            showToast("ポイント名を入力してください");
+            return;
+          }
+          if (state.ptKinds.indexOf(name) === -1) {
+            state.ptKinds.push(name);
+            saveState();
+            showToast("「" + name + "」を追加しました");
+          } else {
+            showToast("すでに存在します");
+          }
+          if (inp) inp.value = "";
+        });
+      }
+
+      if ($("pt-form")) {
+        $("pt-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var service = $("pt-service") ? $("pt-service").value : "その他";
+          var val = Math.max(1, parseInt(($("pt-val") && $("pt-val").value) || "0", 10) || 0);
+          var date = $("pt-date") && $("pt-date").value ? $("pt-date").value : todayStr();
+          var memo = $("pt-memo") ? String($("pt-memo").value || "").trim() : "";
+
+          state.pts.unshift({
+            id: "pt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            service: service,
+            val: val,
+            date: date,
+            memo: memo
+          });
+          if ($("pt-val")) $("pt-val").value = "";
+          if ($("pt-memo")) $("pt-memo").value = "";
+          saveState();
+          showToast("副業ポイント収入を登録しました");
+        });
+      }
+
+      if ($("add-tax-cat-btn")) {
+        $("add-tax-cat-btn").addEventListener("click", function () {
+          var sel = $("add-tax-cat-select");
+          var key = sel ? sel.value : "";
+          if (!key) return;
+          if (state.activeExpenses.indexOf(key) === -1) {
+            state.activeExpenses.push(key);
+            state.activeExpenses.sort(function (a, b) {
+              var idxA = ALL_EXPENSE_DEFS.findIndex(function (d) { return d.key === a; });
+              var idxB = ALL_EXPENSE_DEFS.findIndex(function (d) { return d.key === b; });
+              return idxA - idxB;
+            });
+            saveState();
+            showToast(key + " を追加しました");
+          }
+        });
+      }
+
+      if ($("import-excel-preset-btn")) {
+        $("import-excel-preset-btn").addEventListener("click", function () {
+          var exists = state.txs.some(function (t) { return t.id === "preset_sales_excel"; });
+          if (exists) {
+            showToast("すでに取り込み済みです");
+            return;
+          }
+          var d = todayStr();
+          state.txs.push(
+            { id: "preset_sales_excel", category: "①総収入金額", date: d, partner: "Excel引継", name: "①総収入金額（Excel累計）", qty: 1, amount: 6622220, memo: "Excel引継", receiptImg: "" },
+            { id: "preset_buy_excel", category: "⑫仕入", date: d, partner: "Excel引継", name: "⑫仕入れ（Excel累計）", qty: 1, amount: 6563941, memo: "Excel引継", receiptImg: "" },
+            { id: "preset_sup_excel", category: "⑥消耗品費", date: d, partner: "Excel引継", name: "⑥消耗品費（Excel累計）", qty: 1, amount: 2201, memo: "Excel引継", receiptImg: "" },
+            { id: "preset_misc_excel", category: "⑯雑費", date: d, partner: "Excel引継", name: "⑯雑費（Excel累計）", qty: 1, amount: 122201, memo: "Excel引継", receiptImg: "" }
+          );
+          state.pts.push(
+            { id: "preset_pt_1", service: "楽天P", val: 387108, date: d, memo: "Excel引継" },
+            { id: "preset_pt_2", service: "Amazon P", val: 60912, date: d, memo: "Excel引継" },
+            { id: "preset_pt_3", service: "ドコモP", val: 5205, date: d, memo: "Excel引継" },
+            { id: "preset_pt_4", service: "WAON P", val: 36313, date: d, memo: "Excel引継" },
+            { id: "preset_pt_5", service: "その他", val: 4422, date: d, memo: "Excel引継" }
+          );
+          saveState();
+          showToast("Excelの累計数値を取り込みました");
+        });
+      }
+
+      var imgModal = $("img-modal");
+      if ($("close-modal-btn") && imgModal) {
+        $("close-modal-btn").addEventListener("click", function () { imgModal.className = "modal-backdrop"; });
+        imgModal.addEventListener("click", function (e) { if (e.target === imgModal) imgModal.className = "modal-backdrop"; });
+      }
+
+      document.addEventListener("click", function (e) {
+        var target = e.target;
+        if (!target) return;
+
+        if (target.classList && target.classList.contains("preset-pick-btn")) {
+          var presetVal = target.getAttribute("data-name") || "";
+          var targetInputId = target.getAttribute("data-target") || "tx-name";
+          var inp = $(targetInputId);
+          if (inp) {
+            inp.value = presetVal;
+            inp.focus();
+          }
+          showToast("品名を選択: " + presetVal);
+          return;
+        }
+
+        if (target.classList && target.classList.contains("copy-gift-btn")) {
+          copyText(target.getAttribute("data-code"), "ギフトコードをコピーしました");
+          return;
+        }
+
+        if (target.classList && target.classList.contains("view-img-btn")) {
+          var id = target.getAttribute("data-id");
+          for (var i = 0; i < state.txs.length; i++) {
+            if (state.txs[i].id === id && state.txs[i].receiptImg && imgModal) {
+              setText("modal-img-title", state.txs[i].date + " " + state.txs[i].name);
+              if ($("modal-img-view")) $("modal-img-view").src = state.txs[i].receiptImg;
+              imgModal.className = "modal-backdrop open";
+              break;
+            }
+          }
+          return;
+        }
+
+        if (target.classList && target.classList.contains("deduct-gift-btn")) {
+          var gid = target.getAttribute("data-id");
+          var amtInput = $("deduct-amt-" + gid);
+          var deductVal = amtInput ? parseInt(amtInput.value || "0", 10) : 0;
+          if (!deductVal || deductVal <= 0) {
+            showToast("引く金額（円）を入力してください");
+            return;
+          }
+          state.gifts = state.gifts.map(function (g) {
+            if (g.id !== gid) return g;
+            var totalAmt = Number(g.amount || 0);
+            var currentUsed = Number(g.usedAmount || 0);
+            var remain = Math.max(0, totalAmt - currentUsed);
+            var actualDeduct = Math.min(remain, deductVal);
+            var nextUsed = currentUsed + actualDeduct;
+            var nextRemain = Math.max(0, totalAmt - nextUsed);
+            return {
+              id: g.id,
+              buyDate: g.buyDate,
+              amount: totalAmt,
+              usedDate: nextRemain === 0 ? todayStr() : g.usedDate,
+              usedAmount: nextUsed,
+              code: g.code
+            };
+          });
+          saveState();
+          showToast(formatYen(deductVal) + " を差し引きました");
+          return;
+        }
+
+        if (target.classList && target.classList.contains("use-gift-btn")) {
+          var fullId = target.getAttribute("data-id");
+          state.gifts = state.gifts.map(function (g) {
+            return g.id === fullId ? { id: g.id, buyDate: g.buyDate, amount: g.amount, usedDate: todayStr(), usedAmount: g.amount, code: g.code } : g;
+          });
+          saveState();
+          showToast("残高全額を使用済みにしました");
+          return;
+        }
+
+        if (target.classList && target.classList.contains("dec-stock-btn")) {
+          var sid = target.getAttribute("data-id");
+          state.stocks = state.stocks
+            .map(function (s) {
+              if (s.id !== sid) return s;
+              var nextQty = Math.max(0, s.qty - 1);
+              return { id: s.id, name: s.name, qty: nextQty, unitCost: s.unitCost, totalCost: nextQty === 0 ? 0 : Math.round(s.unitCost * nextQty), date: s.date, partner: s.partner };
+            })
+            .filter(function (s) { return s.qty > 0; });
+          saveState();
+          showToast("在庫を1個減らしました");
+          return;
+        }
+
+        if (!target.classList || !target.classList.contains("del-btn")) return;
+        var kind = target.getAttribute("data-kind");
+        var delId = target.getAttribute("data-id");
+        if (kind === "tx") state.txs = state.txs.filter(function (x) { return x.id !== delId; });
+        if (kind === "stock") state.stocks = state.stocks.filter(function (x) { return x.id !== delId; });
+        if (kind === "gift") state.gifts = state.gifts.filter(function (x) { return x.id !== delId; });
+        if (kind === "pt") state.pts = state.pts.filter(function (x) { return x.id !== delId; });
+        saveState();
+        showToast("削除しました");
+      });
+
+      if ($("copy-tax-btn")) {
+        $("copy-tax-btn").addEventListener("click", function () {
+          var inc = $("dash-income") ? $("dash-income").textContent : "¥0";
+          var exp = $("dash-expense") ? $("dash-expense").textContent : "¥0";
+          var net = $("dash-profit") ? $("dash-profit").textContent : "¥0";
+          copyText("①総収入金額: " + inc + "\n⑰必要経費の計: " + exp + "\n⑱雑所得の金額: " + net, "集計数字をコピーしました");
+        });
+      }
+
+      if ($("export-json-btn")) {
+        $("export-json-btn").addEventListener("click", function () {
+          try {
+            var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "fukugyo_tax_backup_" + todayStr() + ".json";
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            showToast("ダウンロードフォルダにJSONを保存しました");
+          } catch (e) {
+            showToast("保存できませんでした");
+          }
+        });
+      }
+
+      if ($("import-json-input")) {
+        $("import-json-input").addEventListener("change", function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var p = JSON.parse(String(reader.result || "{}"));
+              state = {
+                txs: Array.isArray(p.txs) ? p.txs : [],
+                stocks: Array.isArray(p.stocks) ? p.stocks : [],
+                gifts: Array.isArray(p.gifts) ? p.gifts : [],
+                pts: Array.isArray(p.pts) ? p.pts : [],
+                presets: Array.isArray(p.presets) && p.presets.length > 0 ? p.presets : ["送料", "梱包材・封筒", "販売手数料"],
+                activeExpenses: Array.isArray(p.activeExpenses) && p.activeExpenses.length > 0 ? p.activeExpenses : ["⑥消耗品費", "⑫仕入", "⑯雑費"],
+                ptKinds: Array.isArray(p.ptKinds) && p.ptKinds.length > 0 ? p.ptKinds : ["楽天P", "Amazon P", "ドコモP", "WAON P", "その他"]
+              };
+              saveState();
+              showToast("復元しました");
+            } catch (err) {
+              showToast("JSONの読み込みに失敗しました");
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        });
+      }
+
+      if ($("export-csv-btn")) {
+        $("export-csv-btn").addEventListener("click", function () {
+          try {
+            var rows = [["種別/科目", "日付", "品名・用途", "個数", "金額", "取引先", "備考"]];
+            state.txs.forEach(function (t) {
+              rows.push([t.category, t.date, t.name, t.qty, t.amount, t.partner, t.memo]);
+            });
+            state.pts.forEach(function (p) {
+              rows.push(["ポイント収入(" + p.service + ")", p.date, p.service, 1, p.val, "", p.memo]);
+            });
+            state.gifts.forEach(function (g) {
+              rows.push([
+                "ギフトカード",
+                g.buyDate,
+                g.code,
+                1,
+                g.amount,
+                g.usedDate ? "使用日:" + g.usedDate : "未消化あり",
+                "残高:" + Math.max(0, Number(g.amount || 0) - Number(g.usedAmount || 0))
+              ]);
+            });
+            var csvContent = "\uFEFF" + rows.map(function (r) {
+              return r.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(",");
+            }).join("\n");
+            var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "確定申告データ_" + todayStr() + ".csv";
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            showToast("ダウンロードフォルダにCSVを保存しました");
+          } catch (e) {
+            showToast("CSV出力に失敗しました");
+          }
+        });
+      }
+
+      function renderPresetChips(containerId, targetInputId) {
+        var box = $(containerId);
+        if (!box) return;
+        var candidateList = [];
+        state.stocks.forEach(function (s) {
+          if (s.name && candidateList.indexOf(s.name) === -1) candidateList.push(s.name);
+        });
+        state.presets.forEach(function (p) {
+          if (p && candidateList.indexOf(p) === -1) candidateList.push(p);
+        });
+        var topList = candidateList.slice(0, 8);
+        if (topList.length === 0) {
+          box.innerHTML = "";
+          return;
+        }
+        box.innerHTML = topList.map(function (itemName) {
+          return '<button type="button" class="chip-btn preset-pick-btn" data-target="' + escapeHtml(targetInputId) + '" data-name="' + escapeHtml(itemName) + '">' + escapeHtml(itemName) + "</button>";
+        }).join("");
+      }
+
+      function renderAll() {
+        try {
+          if (txCatSelect) {
+            var prevCat = txCatSelect.value;
+            var catOptions = ['<option value="①総収入金額">① 総収入金額（売却・買取・副業売上）</option>'];
+            state.activeExpenses.forEach(function (k) {
+              catOptions.push('<option value="' + escapeHtml(k) + '">' + escapeHtml(k) + "</option>");
+            });
+            txCatSelect.innerHTML = catOptions.join("");
+            if (prevCat && txCatSelect.querySelector('option[value="' + prevCat + '"]')) {
+              txCatSelect.value = prevCat;
+            }
+            syncSalePickerVisibility();
+          }
+
+          renderPresetChips("tx-preset-chips", "tx-name");
+          renderPresetChips("ms-preset-chips", "ms-name");
+
+          var addTaxSel = $("add-tax-cat-select");
+          if (addTaxSel) {
+            var remainingDefs = ALL_EXPENSE_DEFS.filter(function (d) {
+              return state.activeExpenses.indexOf(d.key) === -1;
+            });
+            addTaxSel.innerHTML = remainingDefs.length > 0
+              ? remainingDefs.map(function (d) { return '<option value="' + escapeHtml(d.key) + '">' + escapeHtml(d.key) + "</option>"; }).join("")
+              : '<option value="">追加できる科目はありません</option>';
+          }
+
+          var ptServiceSel = $("pt-service");
+          if (ptServiceSel) {
+            var prevSrv = ptServiceSel.value;
+            ptServiceSel.innerHTML = state.ptKinds.map(function (k) {
+              return '<option value="' + escapeHtml(k) + '">' + escapeHtml(k) + "</option>";
+            }).join("");
+            if (prevSrv && state.ptKinds.indexOf(prevSrv) !== -1) {
+              ptServiceSel.value = prevSrv;
+            }
+          }
+
+          var salesIncome = 0;
+          var expMap = {};
+          ALL_EXPENSE_DEFS.forEach(function (d) { expMap[d.key] = 0; });
+
+          state.txs.forEach(function (t) {
+            var amt = Number(t.amount || 0);
+            if (t.category === "①総収入金額") {
+              salesIncome += amt;
+            } else if (Object.prototype.hasOwnProperty.call(expMap, t.category)) {
+              expMap[t.category] += amt;
+            } else {
+              expMap["⑯雑費"] += amt;
+            }
+          });
+
+          var bizPtTotal = 0;
+          var ptByKind = {};
+          state.ptKinds.forEach(function (k) { ptByKind[k] = 0; });
+          state.pts.forEach(function (p) {
+            var v = Number(p.val || 0);
+            bizPtTotal += v;
+            ptByKind[p.service] = (ptByKind[p.service] || 0) + v;
+          });
+
+          var totalIncome = salesIncome + bizPtTotal;
+
+          var stockTotalQty = 0;
+          var stockTotalCost = 0;
+          state.stocks.forEach(function (s) {
+            stockTotalQty += Number(s.qty || 0);
+            stockTotalCost += Number(s.totalCost || 0);
+          });
+
+          var rawPurchase = expMap["⑫仕入"] || 0;
+          var cogsNet = Math.max(0, rawPurchase - stockTotalCost);
+          expMap["⑫仕入"] = cogsNet;
+
+          var totalExpense = 0;
+          state.activeExpenses.forEach(function (k) { totalExpense += Number(expMap[k] || 0); });
+          var netMiscIncome = totalIncome - totalExpense;
+
+          var giftUnspent = 0;
+          state.gifts.forEach(function (g) {
+            giftUnspent += Math.max(0, Number(g.amount || 0) - Number(g.usedAmount || 0));
+          });
+
+          setText("dash-income", formatYen(totalIncome));
+          setText("dash-expense", formatYen(totalExpense));
+          setText("dash-profit", formatYen(netMiscIncome));
+          setText("dash-stock", stockTotalQty + "個 / " + formatYen(stockTotalCost));
+          setText("dash-gift-bal", formatYen(giftUnspent));
+          setText("stock-total-badge", stockTotalQty + "個 / " + formatYen(stockTotalCost));
+          setText("gift-unspent-badge", "未使用合計 " + formatYen(giftUnspent));
+          setText("gift-total-unused-big", formatYen(giftUnspent));
+          setText("pt-total-badge", "合計 " + formatYen(bizPtTotal));
+
+          try {
+            var raw = (window.localStorage && window.localStorage.getItem(STORAGE_KEY)) || JSON.stringify(memoryData);
+            setText("storage-usage", "保存データ使用量: " + formatKb(raw.length));
+          } catch (e) {
+            setText("storage-usage", "保存データ使用量: 0 KB");
+          }
+
+          if (saleStockSelect) {
+            var prevSelected = saleStockSelect.value;
+            saleStockSelect.innerHTML =
+              '<option value="">-- 在庫から選ばず手入力する --</option>' +
+              state.stocks.map(function (s) {
+                return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + "（残" + s.qty + "個 / 仕入" + formatYen(s.totalCost) + "）</option>";
+              }).join("");
+            if (prevSelected) saleStockSelect.value = prevSelected;
+          }
+
+          var txListEl = $("tx-list");
+          setText("tx-count", state.txs.length + "件");
+          if (txListEl) {
+            if (state.txs.length === 0) {
+              txListEl.innerHTML = '<div class="item-sub">まだ取引データがありません。</div>';
+            } else {
+              var categoryOrder = ["①総収入金額"].concat(state.activeExpenses);
+              var groupedMap = {};
+              state.txs.forEach(function (t) {
+                var cat = t.category || "⑯雑費";
+                if (categoryOrder.indexOf(cat) === -1) categoryOrder.push(cat);
+                if (!groupedMap[cat]) groupedMap[cat] = [];
+                groupedMap[cat].push(t);
+              });
+
+              var groupHtmlList = [];
+              categoryOrder.forEach(function (catKey) {
+                var items = groupedMap[catKey];
+                if (!items || items.length === 0) return;
+                var subTotal = 0;
+                items.forEach(function (it) { subTotal += Number(it.amount || 0); });
+                var itemsHtml = items.map(function (t) {
+                  var imgHtml = t.receiptImg
+                    ? '<div class="img-preview-box"><img src="' + t.receiptImg + '" class="thumb view-img-btn" data-id="' + escapeHtml(t.id) + '" alt="レシート" /></div>'
+                    : "";
+                  return (
+                    '<div class="list-item">' +
+                      '<div>' +
+                        '<div class="item-main">' + escapeHtml(t.name) + "（" + t.qty + "個）</div>" +
+                        '<div class="item-sub">' + escapeHtml(t.date) + " ・ " + formatYen(t.amount) + (t.partner ? " ・ " + escapeHtml(t.partner) : "") + (t.memo ? " ・ " + escapeHtml(t.memo) : "") + "</div>" +
+                        imgHtml +
+                      "</div>" +
+                      '<button type="button" class="btn btn-danger del-btn" data-kind="tx" data-id="' + escapeHtml(t.id) + '">削除</button>' +
+                    "</div>"
+                  );
+                }).join("");
+
+                groupHtmlList.push(
+                  '<div class="tx-group">' +
+                    '<div class="tx-group-header">' +
+                      '<span>' + escapeHtml(catKey) + "（" + items.length + "件）</span>" +
+                      '<span class="badge">' + formatYen(subTotal) + "</span>" +
+                    "</div>" +
+                    itemsHtml +
+                  "</div>"
+                );
+              });
+              txListEl.innerHTML = groupHtmlList.join("");
+            }
+          }
+
+          var searchQ = $("stock-search") ? String($("stock-search").value || "").trim().toLowerCase() : "";
+          var filteredStocks = state.stocks.filter(function (s) {
+            if (!searchQ) return true;
+            var n = String(s.name || "").toLowerCase();
+            var pt = String(s.partner || "").toLowerCase();
+            return n.indexOf(searchQ) !== -1 || pt.indexOf(searchQ) !== -1;
+          });
+
+          var stockListEl = $("stock-list");
+          if (stockListEl) {
+            if (filteredStocks.length === 0) {
+              stockListEl.innerHTML = '<div class="item-sub">' + (searchQ ? "該当する在庫がありません。" : "現在在庫はありません。") + "</div>";
+            } else {
+              stockListEl.innerHTML = filteredStocks.map(function (s) {
+                return (
+                  '<div class="list-item">' +
+                    '<div>' +
+                      '<div class="item-main">' + escapeHtml(s.name) + ' <span class="badge">残 ' + s.qty + "個</span></div>" +
+                      '<div class="item-sub">仕入合計: ' + formatYen(s.totalCost) + "（1個あたり " + formatYen(s.unitCost) + "） ・ " + escapeHtml(s.date) + (s.partner ? " ・ " + escapeHtml(s.partner) : "") + "</div>" +
+                    "</div>" +
+                    '<div style="display:flex; gap:6px;">' +
+                      '<button type="button" class="btn btn-sm btn-warn dec-stock-btn" data-id="' + escapeHtml(s.id) + '">1個減らす</button>' +
+                      '<button type="button" class="btn btn-danger del-btn" data-kind="stock" data-id="' + escapeHtml(s.id) + '">削除</button>' +
+                    "</div>" +
+                  "</div>"
+                );
+              }).join("");
+            }
+          }
+
+          var giftListEl = $("gift-list");
+          if (giftListEl) {
+            if (state.gifts.length === 0) {
+              giftListEl.innerHTML = '<div class="item-sub">登録されたギフトはありません。</div>';
+            } else {
+              giftListEl.innerHTML = state.gifts.map(function (g) {
+                var totalAmt = Number(g.amount || 0);
+                var usedAmt = Number(g.usedAmount || 0);
+                var remain = Math.max(0, totalAmt - usedAmt);
+                var isUsed = remain === 0;
+                var controlsHtml = !isUsed
+                  ? '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; width:100%; margin-top:6px;">' +
+                      '<input type="number" id="deduct-amt-' + escapeHtml(g.id) + '" min="1" max="' + remain + '" step="1" placeholder="引く額（例: 5000）" style="width:130px; padding:6px 8px; font-size:12px;" />' +
+                      '<button type="button" class="btn btn-sm btn-primary deduct-gift-btn" data-id="' + escapeHtml(g.id) + '">金額を引く</button>' +
+                      '<button type="button" class="btn btn-sm btn-warn use-gift-btn" data-id="' + escapeHtml(g.id) + '">全額使用済</button>' +
+                    "</div>"
+                  : "";
+
+                return (
+                  '<div class="list-item">' +
+                    '<div style="flex:1; min-width:220px;">' +
+                      '<div class="item-main">残高 <span class="pos">' + formatYen(remain) + "</span> / 額面 " + formatYen(totalAmt) + ' <span class="badge">' + (isUsed ? "使用済" : "利用中") + "</span></div>" +
+                      '<div class="item-sub">購入日: ' + escapeHtml(g.buyDate) + " ・ 消化済: " + formatYen(usedAmt) + ' ・ コード: <span class="code-mono">' + escapeHtml(g.code) + "</span></div>" +
+                      controlsHtml +
+                    "</div>" +
+                    '<div style="display:flex; gap:6px; align-items:center;">' +
+                      '<button type="button" class="btn btn-sm copy-gift-btn" data-code="' + escapeHtml(g.code) + '">コピー</button>' +
+                      '<button type="button" class="btn btn-danger del-btn" data-kind="gift" data-id="' + escapeHtml(g.id) + '">削除</button>' +
+                    "</div>" +
+                  "</div>"
+                );
+              }).join("");
+            }
+          }
+
+          var ptSummaryEl = $("pt-summary");
+          if (ptSummaryEl) {
+            ptSummaryEl.innerHTML = '<div class="grid-2">' + Object.keys(ptByKind).map(function (k) {
+              return (
+                '<div class="stat-box">' +
+                  '<div class="stat-label">' + escapeHtml(k) + "</div>" +
+                  '<div class="stat-val" style="font-size:15px;">' + formatYen(ptByKind[k]) + "</div>" +
+                "</div>"
+              );
+            }).join("") + "</div>";
+          }
+
+          var ptListEl = $("pt-list");
+          if (ptListEl) {
+            if (state.pts.length === 0) {
+              ptListEl.innerHTML = '<div class="item-sub">ポイント履歴はありません。</div>';
+            } else {
+              ptListEl.innerHTML = state.pts.map(function (p) {
+                return (
+                  '<div class="list-item">' +
+                    '<div>' +
+                      '<div class="item-main"><span class="badge">' + escapeHtml(p.service) + "</span> " + formatYen(p.val) + "</div>" +
+                      '<div class="item-sub">' + escapeHtml(p.date) + (p.memo ? " ・ " + escapeHtml(p.memo) : "") + "</div>" +
+                    "</div>" +
+                    '<button type="button" class="btn btn-danger del-btn" data-kind="pt" data-id="' + escapeHtml(p.id) + '">削除</button>' +
+                  "</div>"
+                );
+              }).join("");
+            }
+          }
+
+          var ntaTbody = $("nta-tbody");
+          if (ntaTbody) {
+            var incomeRow =
+              '<tr class="highlight-row">' +
+                '<td class="subject">①総収入金額</td>' +
+                '<td class="desc">売上（' + formatYen(salesIncome) + "）＋ 副業ポイント収入（" + formatYen(bizPtTotal) + "）</td>" +
+                '<td class="num">' + formatYen(totalIncome) + "</td>" +
+              "</tr>";
+
+            var visibleDefs = ALL_EXPENSE_DEFS.filter(function (d) {
+              return state.activeExpenses.indexOf(d.key) !== -1;
+            });
+
+            var expRows = visibleDefs.map(function (d) {
+              return (
+                "<tr>" +
+                  '<td class="subject">' + escapeHtml(d.key) + "</td>" +
+                  '<td class="desc">' + escapeHtml(d.desc) + "</td>" +
+                  '<td class="num">' + formatYen(expMap[d.key] || 0) + "</td>" +
+                "</tr>"
+              );
+            }).join("");
+
+            var summaryRows =
+              '<tr class="highlight-row">' +
+                '<td class="subject">⑰必要経費の計</td>' +
+                '<td class="desc">表示中経費科目の合計額</td>' +
+                '<td class="num">' + formatYen(totalExpense) + "</td>" +
+              "</tr>" +
+              '<tr class="highlight-row">' +
+                '<td class="subject">⑱雑所得の金額</td>' +
+                '<td class="desc">① − ⑰ で求めた金額</td>' +
+                '<td class="num pos">' + formatYen(netMiscIncome) + "</td>" +
+              "</tr>";
+
+            ntaTbody.innerHTML = incomeRow + expRows + summaryRows;
+          }
+        } catch (err) {}
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
